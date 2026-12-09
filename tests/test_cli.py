@@ -95,3 +95,28 @@ def test_friendly_error_when_cli_extra_missing(tmp_path):
     assert "The scribed CLI requires 'cw'" in out.stderr
     assert "pip install 'scribed[cli]'" in out.stderr
     assert "Traceback" not in out.stderr
+
+
+def test_transcribe_json_carries_words_when_asked(monkeypatch):
+    # The words a backend timed reach the JSON, each with seconds; the backend is asked only with the flag.
+    from scribed.base import Segment, TimeSpan, Transcript, Word
+
+    seen = {}
+
+    def fake(audio, *, backend=None, **kw):
+        seen.update(kw)
+        words = (Word(text="up", span=TimeSpan(0, 400)), Word(text="louder", span=TimeSpan(400, 900)))
+        return Transcript(text="up louder", segments=(Segment(text="up louder", span=TimeSpan(0, 900), words=words),), backend="fake")
+
+    monkeypatch.setattr(tools.scribed, "transcribe", fake)
+    import json
+
+    out = json.loads(tools.transcribe("a.wav", word_timestamps=True, output="json"))
+    assert seen == {"word_timestamps": True}
+    assert out["segments"][0]["words"] == [
+        {"text": "up", "start": 0.0, "end": 0.4, "confidence": None},
+        {"text": "louder", "start": 0.4, "end": 0.9, "confidence": None},
+    ]
+    seen.clear()
+    tools.transcribe("a.wav", output="json")
+    assert seen == {}  # not asked for unless the flag is given

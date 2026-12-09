@@ -32,6 +32,7 @@ def transcribe(
     backend: Optional[str] = None,
     language: Optional[str] = None,
     diarize: bool = False,
+    word_timestamps: bool = False,
     output: str = "text",
 ):
     """Transcribe an audio file/URL and print the result.
@@ -40,9 +41,14 @@ def transcribe(
     :param backend: Backend id (default: first installed local one). See ``scribed backends``.
     :param language: Language code hint, e.g. ``en`` (omit to auto-detect).
     :param diarize: Ask the backend to label speakers (if it supports it).
+    :param word_timestamps: Ask the backend for each word's start and end (see
+        ``scribed backends --capability word_timestamps``); with ``json`` output each
+        segment then carries its ``words``.
     :param output: ``text`` (default), ``json`` (text + segments), ``srt``, or ``vtt``.
     """
     kwargs = {}
+    if word_timestamps:
+        kwargs["word_timestamps"] = True
     if language:
         kwargs["language"] = language
     if diarize:
@@ -63,6 +69,7 @@ def transcribe(
                         "speaker": s.speaker,
                         "confidence": s.confidence,
                         "text": s.text,
+                        **({"words": [_word_json(w) for w in s.words]} if s.words else {}),
                     }
                     for s in result.segments
                 ],
@@ -75,6 +82,11 @@ def transcribe(
     if output == "vtt":
         return result.vtt or result.text
     return result.text
+
+
+def _word_json(w) -> dict:
+    """One timed word as JSON: text, start and end in seconds, confidence."""
+    return {"text": w.text, "start": w.span.start_ms / 1000, "end": w.span.end_ms / 1000, "confidence": w.confidence}
 
 
 def backends(*, capability: Optional[str] = None):
