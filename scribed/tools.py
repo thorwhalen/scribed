@@ -69,7 +69,11 @@ def transcribe(
                         "speaker": s.speaker,
                         "confidence": s.confidence,
                         "text": s.text,
-                        **({"words": [_word_json(w) for w in s.words]} if s.words else {}),
+                        **(
+                            {"words": [_word_json(w) for w in s.words]}
+                            if s.words
+                            else {}
+                        ),
                     }
                     for s in result.segments
                 ],
@@ -86,7 +90,12 @@ def transcribe(
 
 def _word_json(w) -> dict:
     """One timed word as JSON: text, start and end in seconds, confidence."""
-    return {"text": w.text, "start": w.span.start_ms / 1000, "end": w.span.end_ms / 1000, "confidence": w.confidence}
+    return {
+        "text": w.text,
+        "start": w.span.start_ms / 1000,
+        "end": w.span.end_ms / 1000,
+        "confidence": w.confidence,
+    }
 
 
 def backends(*, capability: Optional[str] = None):
