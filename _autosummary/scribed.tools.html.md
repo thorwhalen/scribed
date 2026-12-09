@@ -92,7 +92,7 @@ Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇
     calls for set-up remotes (off by default, so a plain `scribed status` never bills you).
   * **names** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Also print, per level, a comma-separated `Name (website)` list.
 
-### scribed.tools.transcribe(audio, , backend=None, language=None, diarize=False, output='text')
+### scribed.tools.transcribe(audio, , backend=None, language=None, diarize=False, word_timestamps=False, output='text')
 
 Transcribe an audio file/URL and print the result.
 
@@ -101,6 +101,9 @@ Transcribe an audio file/URL and print the result.
   * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Backend id (default: first installed local one). See `scribed backends`.
   * **language** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Language code hint, e.g. `en` (omit to auto-detect).
   * **diarize** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Ask the backend to label speakers (if it supports it).
+  * **word_timestamps** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Ask the backend for each word’s start and end (see
+    `scribed backends --capability word_timestamps`); with `json` output each
+    segment then carries its `words`.
   * **output** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `text` (default), `json` (text + segments), `srt`, or `vtt`.
 
 ### scribed.tools.validate(backend_id)

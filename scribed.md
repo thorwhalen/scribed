@@ -1,4 +1,4 @@
-> built 2026-11-23 03:40 UTC from f28db49 (main) · scribed 0.0.22. Details: build_info.json
+> built 2026-12-09 14:40 UTC from 79243c9 (main) · scribed 0.0.23. Details: build_info.json
 
 # index.html.md
 
@@ -3402,7 +3402,7 @@ Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇
     calls for set-up remotes (off by default, so a plain `scribed status` never bills you).
   * **names** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Also print, per level, a comma-separated `Name (website)` list.
 
-### scribed.tools.transcribe(audio, , backend=None, language=None, diarize=False, output='text')
+### scribed.tools.transcribe(audio, , backend=None, language=None, diarize=False, word_timestamps=False, output='text')
 
 Transcribe an audio file/URL and print the result.
 
@@ -3411,6 +3411,9 @@ Transcribe an audio file/URL and print the result.
   * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Backend id (default: first installed local one). See `scribed backends`.
   * **language** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Language code hint, e.g. `en` (omit to auto-detect).
   * **diarize** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Ask the backend to label speakers (if it supports it).
+  * **word_timestamps** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Ask the backend for each word’s start and end (see
+    `scribed backends --capability word_timestamps`); with `json` output each
+    segment then carries its `words`.
   * **output** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `text` (default), `json` (text + segments), `srt`, or `vtt`.
 
 ### scribed.tools.validate(backend_id)
@@ -3615,16 +3618,18 @@ the returned sample rate is whatever the source had (numpy inputs excepted).
 
 # About this build
 
-This documentation was built on **2026-11-23 03:40 UTC** from commit <a href="https://github.com/thorwhalen/scribed/commit/f28db498eb486ec8328f924a42fa004d297184ce"><code>f28db49</code></a> on branch <code>main</code>, for **scribed 0.0.22** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-09 14:40 UTC** from commit <a href="https://github.com/thorwhalen/scribed/commit/79243c979a0f9ae1a671440c07f42d58cd828fcd"><code>79243c9</code></a> on branch <code>main</code>, for **scribed 0.0.23** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.23) is behind the latest release on PyPI (0.0.24): `pip install scribed` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/scribed/commit/f28db498eb486ec8328f924a42fa004d297184ce"><code>f28db498eb486ec8328f924a42fa004d297184ce</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/scribed/commit/79243c979a0f9ae1a671440c07f42d58cd828fcd"><code>79243c979a0f9ae1a671440c07f42d58cd828fcd</code></a> |
 | Branch              | <code>main</code>                                                                                                                                         |
 | Tags at this commit | none                                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                     |
@@ -3635,15 +3640,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/scribed</code>                                                            |
-| Run          | <a href="https://github.com/thorwhalen/scribed/actions/runs/45107187420">45107187420</a>   |
+| Run          | <a href="https://github.com/thorwhalen/scribed/actions/runs/48326344071">48326344071</a>   |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>f28db498eb486ec8328f924a42fa004d297184ce</code> (in the history of the built commit) |
+| Event commit | <code>79243c979a0f9ae1a671440c07f42d58cd828fcd</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.23  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -3662,14 +3667,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/scribed/0.0.22/">0.0.22</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/scribed/0.0.24/">0.0.24</a>, newer than the documented version (0.0.23).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout f28db498eb486ec8328f924a42fa004d297184ce
-pip install "epythet==0.2.23"
+git checkout 79243c979a0f9ae1a671440c07f42d58cd828fcd
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
