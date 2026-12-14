@@ -57,7 +57,7 @@ A short, link-bearing ‘how to get a key’ message for `provider` (or ‘’).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### scribed.credentials.resolve_credential(provider=None, , api_key=None, env_var=None, required=True, prompt_if_missing=False)
+### scribed.credentials.resolve_credential(provider=None, `*`, api_key=None, env_var=None, required=True, prompt_if_missing=False)
 
 Resolve a credential for a remote backend.
 

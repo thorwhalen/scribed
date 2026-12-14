@@ -31,7 +31,7 @@ The key converters:
 | [`to_waveform`](#scribed.util.to_waveform)(audio, \*[, sample_rate])              | Convert any supported input into `(numpy float32 mono, sample_rate)`.                                                   |
 | [`check_import`](#scribed.util.check_import)(module_name, \*, install_hint[, ...]) | Import `module_name` or raise a friendly, actionable ImportError.                                                       |
 
-### scribed.util.audio_path(audio, , suffix='.wav')
+### scribed.util.audio_path(audio, `*`, suffix='.wav')
 
 Context manager yielding a filesystem path for `audio`, cleaning up temps.
 
@@ -45,7 +45,7 @@ with audio_path(raw_bytes) as p:
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### scribed.util.check_import(module_name, , install_hint, feature='this')
+### scribed.util.check_import(module_name, `*`, install_hint, feature='this')
 
 Import `module_name` or raise a friendly, actionable ImportError.
 
@@ -69,7 +69,7 @@ Delete `path` iff `is_temp` (the flag returned by [`ensure_file_path()`](#scribe
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### scribed.util.ensure_file_path(audio, , suffix='.wav', sample_rate=16000)
+### scribed.util.ensure_file_path(audio, `*`, suffix='.wav', sample_rate=16000)
 
 Return `(path, is_temp)` for any supported input.
 
@@ -100,7 +100,7 @@ True if `x` is a string that looks like an http(s) URL.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### scribed.util.load_audio_bytes(audio, , sample_rate=16000)
+### scribed.util.load_audio_bytes(audio, `*`, sample_rate=16000)
 
 Return encoded audio `bytes` for any supported input.
 
@@ -110,7 +110,7 @@ encodes numpy waveforms as WAV (at `sample_rate`).
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### scribed.util.to_waveform(audio, , sample_rate=16000)
+### scribed.util.to_waveform(audio, `*`, sample_rate=16000)
 
 Convert any supported input into `(numpy float32 mono, sample_rate)`.
 

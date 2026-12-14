@@ -20,7 +20,7 @@ two packages feel the same to read and extend.
 | [`validate_param`](#scribed.translation.validate_param)(name, value, config)            | Validate a single parameter against `min`/`max`/`choices` in config.            |
 | [`word_granularities`](#scribed.translation.word_granularities)(on)                         | `coerce` for OpenAI-style `timestamp_granularities`: word times *and* segments. |
 
-### scribed.translation.make_kwargs_translator(param_map, , on_unsupported='warn')
+### scribed.translation.make_kwargs_translator(param_map, `*`, on_unsupported='warn')
 
 Create a function that translates normalized kwargs to native kwargs.
 

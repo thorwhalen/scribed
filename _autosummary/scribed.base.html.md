@@ -244,7 +244,7 @@ Render timed segments as SubRip (.srt). Segments without times or text are skipp
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### as_textgrid(, words=True)
+#### as_textgrid(`*`, words=True)
 
 Render as a Praat TextGrid (long form): an `utterances` tier of the lines
 (`speaker: text`) and, with `words=True`, a `words` tier when every
@@ -263,7 +263,7 @@ the bare text and a `speakers` tier, over the same intervals, the speakers.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### as_vtt(, words=False)
+#### as_vtt(`*`, words=False)
 
 Render timed segments as WebVTT (.vtt). Segments without times or text are skipped.
 
@@ -297,7 +297,7 @@ surviving segments.
 * **Return type:**
   [`Transcript`](#scribed.base.Transcript)
 
-#### *classmethod* from_segments(segments, , backend='', raw=None, text=None, joiner=' ', language=None, duration=None, sample_rate=None, \*\*meta)
+#### *classmethod* from_segments(segments, `*`, backend='', raw=None, text=None, joiner=' ', language=None, duration=None, sample_rate=None, \*\*meta)
 
 Build a result from structured segments.
 
@@ -308,7 +308,7 @@ already in time order, or pre-join and pass `text` explicitly).
 * **Return type:**
   [`Transcript`](#scribed.base.Transcript)
 
-#### *classmethod* from_text(text, , backend='', raw=None, \*\*meta)
+#### *classmethod* from_text(text, `*`, backend='', raw=None, \*\*meta)
 
 Build a minimal result from just a text string (no timing/segments).
 
@@ -319,7 +319,7 @@ Build a minimal result from just a text string (no timing/segments).
 
 Mean confidence over segments that report one, or `None`.
 
-#### *classmethod* parse(source, , fmt=None)
+#### *classmethod* parse(source, `*`, fmt=None)
 
 Read an existing transcript (SRT, WebVTT, TextGrid, word JSON, plain).
 

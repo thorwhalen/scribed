@@ -83,7 +83,7 @@ A backend’s `BACKEND_CONFIG` without loading its adapter.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### scribed.registry.get_default_backend(capability='transcribe', , require_available=True, allow_remote=False)
+### scribed.registry.get_default_backend(capability='transcribe', `*`, require_available=True, allow_remote=False)
 
 Pick a sensible default backend id for a capability.
 
@@ -117,7 +117,7 @@ flagged `is_remote` counts as *not* local: the safe reading.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### scribed.registry.list_backends(capability=None, , model=None)
+### scribed.registry.list_backends(capability=None, `*`, model=None)
 
 Sorted ids of implemented backends, optionally filtered by capability.
 

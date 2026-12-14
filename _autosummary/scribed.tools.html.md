@@ -20,7 +20,7 @@ turns their signatures into subcommands and options. Run `scribed <command>
 | [`install`](#scribed.tools.install)(backend_id, \*[, gpu, yes])               | Plan (default) or run (`--yes`) the pip install for a backend.                      |
 | [`status`](#scribed.tools.status)(\*[, level, run_tests, names])             | Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested). |
 
-### scribed.tools.backends(, capability=None)
+### scribed.tools.backends(`*`, capability=None)
 
 List the backends scribed can run right now (optionally by capability).
 
@@ -31,7 +31,7 @@ List the backends scribed can run right now (optionally by capability).
 
 Report which backends are usable now, and how to install the rest.
 
-### scribed.tools.find(, local=False, remote=False, free=False, implemented=False, diarization=False, streaming=False, word_timestamps=False, language=None)
+### scribed.tools.find(`*`, local=False, remote=False, free=False, implemented=False, diarization=False, streaming=False, word_timestamps=False, language=None)
 
 Filter the ledger and print matching backends (id, where, pricing, best-for).
 
@@ -54,7 +54,7 @@ Print a backend’s full ledger record as JSON.
 * **Parameters:**
   **backend_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A ledger id, e.g. `deepgram` (see `scribed find`).
 
-### scribed.tools.install(backend_id, , gpu=False, yes=False)
+### scribed.tools.install(backend_id, `*`, gpu=False, yes=False)
 
 Plan (default) or run (`--yes`) the pip install for a backend.
 
@@ -66,7 +66,7 @@ wheels are surfaced, not run automatically.
   * **gpu** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Surface GPU-wheel guidance.
   * **yes** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Actually run `pip install` (otherwise just print the plan).
 
-### scribed.tools.requirements(backend_id, , gpu=False)
+### scribed.tools.requirements(backend_id, `*`, gpu=False)
 
 Show what a backend needs to run (pip, system deps, GPU, weights, creds).
 
@@ -74,7 +74,7 @@ Show what a backend needs to run (pip, system deps, GPU, weights, creds).
   * **backend_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Backend id, e.g. `whisper`.
   * **gpu** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Include GPU-wheel guidance.
 
-### scribed.tools.scaffold(backend_id, , dest=None)
+### scribed.tools.scaffold(backend_id, `*`, dest=None)
 
 Generate a new backend package from its ledger entry.
 
@@ -82,7 +82,7 @@ Generate a new backend package from its ledger entry.
   * **backend_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The ledger id to scaffold (e.g. `speechmatics`).
   * **dest** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Optional destination directory.
 
-### scribed.tools.status(, level='all', run_tests=False, names=False)
+### scribed.tools.status(`*`, level='all', run_tests=False, names=False)
 
 Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested).
 
@@ -92,7 +92,7 @@ Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇
     calls for set-up remotes (off by default, so a plain `scribed status` never bills you).
   * **names** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Also print, per level, a comma-separated `Name (website)` list.
 
-### scribed.tools.transcribe(audio, , backend=None, language=None, diarize=False, word_timestamps=False, output='text')
+### scribed.tools.transcribe(audio, `*`, backend=None, language=None, diarize=False, word_timestamps=False, output='text')
 
 Transcribe an audio file/URL and print the result.
 

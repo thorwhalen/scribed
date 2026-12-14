@@ -83,7 +83,7 @@ Override to `True` in a backend that talks a live protocol (WebSocket /
 streaming recognizer) and implements `_stream_native()`. When `False`
 (the default), live transcription is synthesized from batch `transcribe`.
 
-#### transcribe(audio, , remote_fetch=True, \*\*kwargs)
+#### transcribe(audio, `*`, remote_fetch=True, \*\*kwargs)
 
 Transcribe `audio`; kwargs are translated to the engine’s own.
 
@@ -96,7 +96,7 @@ always download first.
 * **Return type:**
   [`Transcript`](scribed.base.html.md#scribed.base.Transcript)
 
-#### *async* transcribe_live(source, , vad=None, \*\*kwargs)
+#### *async* transcribe_live(source, `*`, vad=None, \*\*kwargs)
 
 Stream [`Segment`](scribed.base.html.md#scribed.base.Segment)s from a live `AudioSource`.
 
@@ -115,7 +115,7 @@ in `overrides` stays with whoever holds the returned adapter.
 * **Return type:**
   [`BaseTranscriberAdapter`](#scribed.make_backend.BaseTranscriberAdapter)
 
-### scribed.make_backend.make_segment(text, , start=None, end=None, confidence=None, conf_scale=1.0, speaker=None, language=None, words=None, \*\*meta)
+### scribed.make_backend.make_segment(text, `*`, start=None, end=None, confidence=None, conf_scale=1.0, speaker=None, language=None, words=None, \*\*meta)
 
 Build a normalized [`Segment`](scribed.base.html.md#scribed.base.Segment).
 
@@ -127,7 +127,7 @@ engines).
 * **Return type:**
   [`Segment`](scribed.base.html.md#scribed.base.Segment)
 
-### scribed.make_backend.make_test_audio(, duration=1.0, sample_rate=16000, freq=440.0)
+### scribed.make_backend.make_test_audio(`*`, duration=1.0, sample_rate=16000, freq=440.0)
 
 Return WAV `bytes` of a short sine tone (needs numpy + soundfile).
 
@@ -139,7 +139,7 @@ of the right shape. To check actual recognition, pass a real speech clip to
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### scribed.make_backend.make_word(text, , start=None, end=None, confidence=None, conf_scale=1.0, speaker=None)
+### scribed.make_backend.make_word(text, `*`, start=None, end=None, confidence=None, conf_scale=1.0, speaker=None)
 
 Build a normalized [`Word`](scribed.base.html.md#scribed.base.Word).
 
@@ -150,7 +150,7 @@ Build a normalized [`Word`](scribed.base.html.md#scribed.base.Word).
 * **Return type:**
   [`Word`](scribed.base.html.md#scribed.base.Word)
 
-### scribed.make_backend.normalize_confidence(value, , scale=1.0)
+### scribed.make_backend.normalize_confidence(value, `*`, scale=1.0)
 
 Normalize a raw confidence to `[0, 1]` (dividing by `scale`).
 
@@ -160,7 +160,7 @@ Engines that report a log-probability should convert before calling this.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### scribed.make_backend.scaffold_backend(backend_id, , dest=None, overwrite=False, ledger=None, extra_overrides=None)
+### scribed.make_backend.scaffold_backend(backend_id, `*`, dest=None, overwrite=False, ledger=None, extra_overrides=None)
 
 Create a new `scribed/backends/<id>/` package from the template.
 
@@ -182,7 +182,7 @@ have to flesh out `param_map` and implement `adapter.py`’s
 * **Returns:**
   The path to the created backend package.
 
-### scribed.make_backend.validate_adapter(backend_id, , audio=None, expect_text=None)
+### scribed.make_backend.validate_adapter(backend_id, `*`, audio=None, expect_text=None)
 
 Smoke-test a backend adapter end to end, returning a report dict.
 

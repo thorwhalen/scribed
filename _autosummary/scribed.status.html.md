@@ -36,7 +36,7 @@ control exactly which backends get called.
 | [`status_table`](#scribed.status.status_table)([ids, info, columns, ...])    | Render an aligned Markdown table of backend status (also plain-text readable).        |
 | [`names_with_sites`](#scribed.status.names_with_sites)(ids, \*[, info])          | `"Name (website), Name2 (website2), ..."` for `ids` (name, not id).                   |
 
-### scribed.status.backend_ids(level='all', , info=None, test_audio=None)
+### scribed.status.backend_ids(level='all', `*`, info=None, test_audio=None)
 
 Sorted backend ids at a readiness `level` (one of `LEVELS`).
 
@@ -46,7 +46,7 @@ Pass a precomputed `info` (from [`backend_info()`](#scribed.status.backend_info)
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### scribed.status.backend_info(ids=None, , run_tests=False, test_audio=None)
+### scribed.status.backend_info(ids=None, `*`, run_tests=False, test_audio=None)
 
 Per-backend status: every ledger field plus `implemented`/`set_up`/`tested`.
 
@@ -74,7 +74,7 @@ whose key is set but whose client library isn’t installed is *not* set up
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### scribed.status.is_tested(backend_id, , audio=None)
+### scribed.status.is_tested(backend_id, `*`, audio=None)
 
 Actually run transcription on `audio` (a generated tone if None); True iff it worked.
 
@@ -84,14 +84,14 @@ backend isn’t set up or the run fails.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### scribed.status.names_with_sites(ids, , info=None)
+### scribed.status.names_with_sites(ids, `*`, info=None)
 
 `"Name (website), Name2 (website2), ..."` for `ids` (name, not id).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### scribed.status.status_table(ids=None, , info=None, columns=None, run_tests=False, test_audio=None)
+### scribed.status.status_table(ids=None, `*`, info=None, columns=None, run_tests=False, test_audio=None)
 
 Render an aligned Markdown table of backend status (also plain-text readable).
 

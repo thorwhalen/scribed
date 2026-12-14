@@ -138,7 +138,7 @@ every option, and the tools to wrap any of them.</p>
 <p>The same call, the same <code class="docutils literal notranslate"><span class="pre">Transcript</span></code> back, no matter which engine ran.</p>
 <section id="install">
 <h2>Install<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#install" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#install'">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">scribed</span></code> needs no engine SDK: its one dependency is <a class="reference external" href="https://github.com/thorwhalen/ocracy" rel="nofollow noopener"><code class="docutils literal notranslate"><span class="pre">ocracy</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>, itself dependency-free, for the shared facade kit. Install only the backends you use, via extras:</p>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">scribed</span></code> needs no engine SDK: its one dependency is <a class="reference external" href="https://github.com/addaix/ocracy" rel="nofollow noopener"><code class="docutils literal notranslate"><span class="pre">ocracy</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>, itself dependency-free, for the shared facade kit. Install only the backends you use, via extras:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scribed[faster-whisper]"</span><span class="w">   </span><span class="c1"># local, free — recommended default</span>
 </span><span id="line-2">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scribed[whispercpp]"</span><span class="w">       </span><span class="c1"># local, free, light (great on Apple Silicon)</span>
 </span><span id="line-3">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scribed[vosk]"</span><span class="w">             </span><span class="c1"># local, free, streaming/offline</span>
@@ -369,7 +369,7 @@ from code, read by the shared loader <code class="docutils literal notranslate">
 waveform), one result type (<code class="docutils literal notranslate"><span class="pre">Transcript</span></code>), one vocabulary of options translated
 per-engine via each backend’s <code class="docutils literal notranslate"><span class="pre">param_map</span></code>.</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">scribed</span></code> is the speech-to-text sibling of <a class="reference external" href="https://github.com/thorwhalen/ocracy" rel="nofollow noopener"><code class="docutils literal notranslate"><span class="pre">ocracy</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>
+<p><code class="docutils literal notranslate"><span class="pre">scribed</span></code> is the speech-to-text sibling of <a class="reference external" href="https://github.com/addaix/ocracy" rel="nofollow noopener"><code class="docutils literal notranslate"><span class="pre">ocracy</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>
 (the same pattern for OCR).</p>
 </section>
 <section id="license">
@@ -379,7 +379,7 @@ per-engine via each backend’s <code class="docutils literal notranslate"><span
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-09 14:40 UTC from <a href="https://github.com/thorwhalen/scribed/commit/79243c979a0f9ae1a671440c07f42d58cd828fcd">79243c9</a> (main) · scribed 0.0.23 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-14 19:04 UTC from <a href="https://github.com/thorwhalen/scribed/commit/2e7364f4b95432385ae301d58513cd9510412387">2e7364f</a> (main) · scribed 0.0.24 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -409,7 +409,7 @@ per-engine via each backend’s <code class="docutils literal notranslate"><span
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=3294188c"></script>
+<script src="_static/documentation_options.js?v=f91d8841"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

@@ -94,7 +94,7 @@ scribed.services.deepgram.adapter                      # raw engine adapter
 | [`BaseTranscriberAdapter`](#scribed.BaseTranscriberAdapter)(config)                    | Optional base class for backend adapters.                                                                        |
 | [`Requirements`](#scribed.Requirements)(backend_id, implemented, ...[, ...]) | What a backend needs to run — structured for an agent to act on.                                                 |
 
-### *class* scribed.BackendInfo(record, , implemented=False)
+### *class* scribed.BackendInfo(record, `*`, implemented=False)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -178,7 +178,7 @@ Override to `True` in a backend that talks a live protocol (WebSocket /
 streaming recognizer) and implements `_stream_native()`. When `False`
 (the default), live transcription is synthesized from batch `transcribe`.
 
-#### transcribe(audio, , remote_fetch=True, \*\*kwargs)
+#### transcribe(audio, `*`, remote_fetch=True, \*\*kwargs)
 
 Transcribe `audio`; kwargs are translated to the engine’s own.
 
@@ -191,7 +191,7 @@ always download first.
 * **Return type:**
   [`Transcript`](scribed.base.html.md#scribed.base.Transcript)
 
-#### *async* transcribe_live(source, , vad=None, \*\*kwargs)
+#### *async* transcribe_live(source, `*`, vad=None, \*\*kwargs)
 
 Stream [`Segment`](scribed.base.html.md#scribed.base.Segment)s from a live `AudioSource`.
 
@@ -210,7 +210,7 @@ in `overrides` stays with whoever holds the returned adapter.
 * **Return type:**
   [`BaseTranscriberAdapter`](scribed.make_backend.html.md#scribed.make_backend.BaseTranscriberAdapter)
 
-### *class* scribed.Catalog(path=None, , \_records=None)
+### *class* scribed.Catalog(path=None, `*`, \_records=None)
 
 Bases: `Catalog`
 
@@ -437,7 +437,7 @@ Render timed segments as SubRip (.srt). Segments without times or text are skipp
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### as_textgrid(, words=True)
+#### as_textgrid(`*`, words=True)
 
 Render as a Praat TextGrid (long form): an `utterances` tier of the lines
 (`speaker: text`) and, with `words=True`, a `words` tier when every
@@ -456,7 +456,7 @@ the bare text and a `speakers` tier, over the same intervals, the speakers.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### as_vtt(, words=False)
+#### as_vtt(`*`, words=False)
 
 Render timed segments as WebVTT (.vtt). Segments without times or text are skipped.
 
@@ -490,7 +490,7 @@ surviving segments.
 * **Return type:**
   [`Transcript`](scribed.base.html.md#scribed.base.Transcript)
 
-#### *classmethod* from_segments(segments, , backend='', raw=None, text=None, joiner=' ', language=None, duration=None, sample_rate=None, \*\*meta)
+#### *classmethod* from_segments(segments, `*`, backend='', raw=None, text=None, joiner=' ', language=None, duration=None, sample_rate=None, \*\*meta)
 
 Build a result from structured segments.
 
@@ -501,7 +501,7 @@ already in time order, or pre-join and pass `text` explicitly).
 * **Return type:**
   [`Transcript`](scribed.base.html.md#scribed.base.Transcript)
 
-#### *classmethod* from_text(text, , backend='', raw=None, \*\*meta)
+#### *classmethod* from_text(text, `*`, backend='', raw=None, \*\*meta)
 
 Build a minimal result from just a text string (no timing/segments).
 
@@ -512,7 +512,7 @@ Build a minimal result from just a text string (no timing/segments).
 
 Mean confidence over segments that report one, or `None`.
 
-#### *classmethod* parse(source, , fmt=None)
+#### *classmethod* parse(source, `*`, fmt=None)
 
 Read an existing transcript (SRT, WebVTT, TextGrid, word JSON, plain).
 
@@ -595,7 +595,7 @@ Implemented backends whose dependency is importable right now.
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### scribed.backend_ids(level='all', , info=None, test_audio=None)
+### scribed.backend_ids(level='all', `*`, info=None, test_audio=None)
 
 Sorted backend ids at a readiness `level` (one of `LEVELS`).
 
@@ -605,7 +605,7 @@ Pass a precomputed `info` (from [`backend_info()`](#scribed.backend_info)) to av
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### scribed.backend_info(ids=None, , run_tests=False, test_audio=None)
+### scribed.backend_info(ids=None, `*`, run_tests=False, test_audio=None)
 
 Per-backend status: every ledger field plus `implemented`/`set_up`/`tested`.
 
@@ -658,7 +658,7 @@ A backend’s `BACKEND_CONFIG` without loading its adapter.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### scribed.get_default_backend(capability='transcribe', , require_available=True, allow_remote=False)
+### scribed.get_default_backend(capability='transcribe', `*`, require_available=True, allow_remote=False)
 
 Pick a sensible default backend id for a capability.
 
@@ -675,7 +675,7 @@ remote services be chosen too, after every local candidate.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### scribed.install(backend_id, , yes=False, gpu=False, verify=True, upgrade=False)
+### scribed.install(backend_id, `*`, yes=False, gpu=False, verify=True, upgrade=False)
 
 Plan (and optionally run) the pip install for a backend.
 
@@ -703,7 +703,7 @@ whose key is set but whose client library isn’t installed is *not* set up
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### scribed.is_tested(backend_id, , audio=None)
+### scribed.is_tested(backend_id, `*`, audio=None)
 
 Actually run transcription on `audio` (a generated tone if None); True iff it worked.
 
@@ -713,7 +713,7 @@ backend isn’t set up or the run fails.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### scribed.list_backends(capability=None, , model=None)
+### scribed.list_backends(capability=None, `*`, model=None)
 
 Sorted ids of implemented backends, optionally filtered by capability.
 
@@ -726,7 +726,7 @@ With `model`, per-model overrides (`capabilities_by_model`) apply, so
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### scribed.make_segment(text, , start=None, end=None, confidence=None, conf_scale=1.0, speaker=None, language=None, words=None, \*\*meta)
+### scribed.make_segment(text, `*`, start=None, end=None, confidence=None, conf_scale=1.0, speaker=None, language=None, words=None, \*\*meta)
 
 Build a normalized [`Segment`](scribed.base.html.md#scribed.base.Segment).
 
@@ -738,7 +738,7 @@ engines).
 * **Return type:**
   [`Segment`](scribed.base.html.md#scribed.base.Segment)
 
-### scribed.make_word(text, , start=None, end=None, confidence=None, conf_scale=1.0, speaker=None)
+### scribed.make_word(text, `*`, start=None, end=None, confidence=None, conf_scale=1.0, speaker=None)
 
 Build a normalized [`Word`](scribed.base.html.md#scribed.base.Word).
 
@@ -749,14 +749,14 @@ Build a normalized [`Word`](scribed.base.html.md#scribed.base.Word).
 * **Return type:**
   [`Word`](scribed.base.html.md#scribed.base.Word)
 
-### scribed.names_with_sites(ids, , info=None)
+### scribed.names_with_sites(ids, `*`, info=None)
 
 `"Name (website), Name2 (website2), ..."` for `ids` (name, not id).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### scribed.read_transcript(source, , fmt=None)
+### scribed.read_transcript(source, `*`, fmt=None)
 
 Read `source` (a path to a transcript file, or the transcript text itself).
 
@@ -786,7 +786,7 @@ Register a backend at runtime (for third-party plugins).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### scribed.requirements(backend_id, , gpu=False)
+### scribed.requirements(backend_id, `*`, gpu=False)
 
 Return structured install [`Requirements`](#scribed.Requirements) for `backend_id`.
 
@@ -797,7 +797,7 @@ the recipe) and ledger-only backends (falls back to the ledger’s
 * **Return type:**
   [`Requirements`](#scribed.Requirements)
 
-### scribed.scaffold_backend(backend_id, , dest=None, overwrite=False, ledger=None, extra_overrides=None)
+### scribed.scaffold_backend(backend_id, `*`, dest=None, overwrite=False, ledger=None, extra_overrides=None)
 
 Create a new `scribed/backends/<id>/` package from the template.
 
@@ -823,7 +823,7 @@ have to flesh out `param_map` and implement `adapter.py`’s
 
 Singleton service collection for per-backend access (`services.deepgram`).
 
-### scribed.status_table(ids=None, , info=None, columns=None, run_tests=False, test_audio=None)
+### scribed.status_table(ids=None, `*`, info=None, columns=None, run_tests=False, test_audio=None)
 
 Render an aligned Markdown table of backend status (also plain-text readable).
 
@@ -834,7 +834,7 @@ tests; otherwise `run_tests` controls which set-up backends get tested.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### scribed.transcribe(audio, , backend=None, \*\*kwargs)
+### scribed.transcribe(audio, `*`, backend=None, \*\*kwargs)
 
 Transcribe audio with any backend, returning a normalized result.
 
@@ -853,14 +853,14 @@ Transcribe audio with any backend, returning a normalized result.
   A [`Transcript`](scribed.base.html.md#scribed.base.Transcript) (`str(t)` is the text; `t.srt` /
   `t.vtt` give subtitles; iterate it for segments).
 
-### scribed.transcribe_text(audio, , backend=None, \*\*kwargs)
+### scribed.transcribe_text(audio, `*`, backend=None, \*\*kwargs)
 
 Like [`transcribe()`](#scribed.transcribe) but returns just the transcript text string.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### scribed.validate_adapter(backend_id, , audio=None, expect_text=None)
+### scribed.validate_adapter(backend_id, `*`, audio=None, expect_text=None)
 
 Smoke-test a backend adapter end to end, returning a report dict.
 

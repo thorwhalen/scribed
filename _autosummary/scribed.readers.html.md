@@ -39,7 +39,7 @@ downstream code can tell it from an ASR result. No dependencies.
 
 The transcript formats read here, in detection order.
 
-### scribed.readers.detect_format(text, , suffix='')
+### scribed.readers.detect_format(text, `*`, suffix='')
 
 Which of [`FORMATS`](#scribed.readers.FORMATS) `text` is: by file suffix first, then by content.
 
@@ -67,7 +67,7 @@ Which of [`FORMATS`](#scribed.readers.FORMATS) `text` is: by file suffix first, 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### scribed.readers.read_transcript(source, , fmt=None)
+### scribed.readers.read_transcript(source, `*`, fmt=None)
 
 Read `source` (a path to a transcript file, or the transcript text itself).
 

@@ -186,7 +186,7 @@ dropped (of two intervals with the same start, the later-sorting one is kept).
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### scribed.textgrid.write_tiers(tiers, , xmax)
+### scribed.textgrid.write_tiers(tiers, `*`, xmax)
 
 A long-form TextGrid of interval `tiers` spanning `0..xmax`.
 
