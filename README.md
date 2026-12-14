@@ -26,7 +26,7 @@ The same call, the same `Transcript` back, no matter which engine ran.
 
 ## Install
 
-`import scribed` needs no engine SDK: its one dependency is [`ocracy`](https://github.com/thorwhalen/ocracy), itself dependency-free, for the shared facade kit. Install only the backends you use, via extras:
+`import scribed` needs no engine SDK: its one dependency is [`ocracy`](https://github.com/addaix/ocracy), itself dependency-free, for the shared facade kit. Install only the backends you use, via extras:
 
 ```bash
 pip install "scribed[faster-whisper]"   # local, free — recommended default
@@ -184,7 +184,7 @@ registry discovers it automatically; engine SDKs are imported lazily so
   waveform), one result type (`Transcript`), one vocabulary of options translated
   per-engine via each backend's `param_map`.
 
-`scribed` is the speech-to-text sibling of [`ocracy`](https://github.com/thorwhalen/ocracy)
+`scribed` is the speech-to-text sibling of [`ocracy`](https://github.com/addaix/ocracy)
 (the same pattern for OCR).
 
 ## License
