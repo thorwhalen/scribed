@@ -171,7 +171,9 @@ def mono_16k_wav(audio, *, sample_rate: Optional[int] = None) -> Iterable[str]:
         else:
             from scribed.util import check_import, classify_input, to_waveform
 
-            check_import("soundfile", install_hint="'scribed[diarize]'", feature="reading audio")
+            check_import(
+                "soundfile", install_hint="'scribed[diarize]'", feature="reading audio"
+            )
             from scribed.audio import resample, to_wav_bytes
 
             if classify_input(audio) == "numpy":
@@ -181,7 +183,9 @@ def mono_16k_wav(audio, *, sample_rate: Optional[int] = None) -> Iterable[str]:
             else:
                 mono, sr = to_waveform(audio)
             Path(out).write_bytes(
-                to_wav_bytes(resample(mono, sr, DIARIZE_SAMPLE_RATE), DIARIZE_SAMPLE_RATE)
+                to_wav_bytes(
+                    resample(mono, sr, DIARIZE_SAMPLE_RATE), DIARIZE_SAMPLE_RATE
+                )
             )
         yield out
     finally:
@@ -209,7 +213,9 @@ def _is_mono_16k_wav(path) -> bool:
 # step 1: diarize
 
 _WORKERS: dict = {}
-_WORKERS_LOCK = threading.Lock()  # seam candidate: ps.isolated.WorkerPool (thorwhalen/ps#32)
+_WORKERS_LOCK = (
+    threading.Lock()
+)  # seam candidate: ps.isolated.WorkerPool (thorwhalen/ps#32)
 
 
 def _torch_backend() -> str:
@@ -272,11 +278,16 @@ def _pyannote_worker(env_name, requirements, path, init):
         if key not in _WORKERS:
             from scribed.util import check_import
 
-            check_import("ps", install_hint="'scribed[diarize]'", feature="local diarization")
+            check_import(
+                "ps", install_hint="'scribed[diarize]'", feature="local diarization"
+            )
             from ps import isolated  # the isolation component; stdlib-only
 
             spec = isolated.EnvSpec(
-                env_name, requirements, python=PYANNOTE_PYTHON, torch_backend=_torch_backend()
+                env_name,
+                requirements,
+                python=PYANNOTE_PYTHON,
+                torch_backend=_torch_backend(),
             )
             python = isolated.ensure_env(spec, path)
             adapter = Path(__file__).parent / "data" / "workers" / "pyannote_adapter.py"
@@ -424,7 +435,9 @@ def apply_labels(
         given.setdefault("confidence", 1.0)
         hits = [c for c, i in identities.items() if key in (c, i.get("label"))]
         if not hits:
-            known = sorted({*identities, *(i.get("label") for i in identities.values())} - {None})
+            known = sorted(
+                {*identities, *(i.get("label") for i in identities.values())} - {None}
+            )
             raise ValueError(f"Label key {key!r} names no speaker; known: {known}")
         for cluster in hits:
             out[cluster] = {**out[cluster], **given, "given": True}
@@ -513,7 +526,9 @@ def assign_speakers(
             if current and _continues(word):
                 cluster = current[0]
             else:
-                turn = _turn_for(word.start, word.end, turns, nearest_s) if turns else None
+                turn = (
+                    _turn_for(word.start, word.end, turns, nearest_s) if turns else None
+                )
                 cluster = turn.cluster if turn else None
             if current and current[0] == cluster:
                 current[1].append(word)
@@ -563,8 +578,12 @@ def _absorb(pieces: list[list], max_words: int, max_s: float) -> list[list]:
     clusters = [p[0] for p in pieces]
     for i, c in enumerate(clusters):
         if c is None:  # unassigned -> the previous assigned cluster, else the next one
-            prev = next((clusters[j] for j in range(i - 1, -1, -1) if clusters[j]), None)
-            nxt = next((clusters[j] for j in range(i + 1, len(clusters)) if clusters[j]), None)
+            prev = next(
+                (clusters[j] for j in range(i - 1, -1, -1) if clusters[j]), None
+            )
+            nxt = next(
+                (clusters[j] for j in range(i + 1, len(clusters)) if clusters[j]), None
+            )
             clusters[i] = prev or nxt
     pieces = [[c, ws, seg] for c, (_, ws, seg) in zip(clusters, pieces)]
     if max_words > 0:
@@ -599,9 +618,13 @@ def _piece_segment(cluster, words, seg: Segment, identities) -> Segment:
         return replace(seg, speaker=label, meta=meta)
     words = [replace(w, speaker=label) for w in words]
     timed = [w for w in words if w.span is not None]
-    span = TimeSpan(timed[0].span.start_ms, timed[-1].span.end_ms) if timed else seg.span
+    span = (
+        TimeSpan(timed[0].span.start_ms, timed[-1].span.end_ms) if timed else seg.span
+    )
     text = _join_words(w.text for w in words)
-    return replace(seg, text=text, span=span, speaker=label, words=tuple(words), meta=meta)
+    return replace(
+        seg, text=text, span=span, speaker=label, words=tuple(words), meta=meta
+    )
 
 
 def _join_words(texts: Iterable[str]) -> str:
@@ -620,7 +643,15 @@ def _join_words(texts: Iterable[str]) -> str:
 
 
 #: Meta keys a speaker turn owns; the rest is the transcript's (kept per part on merge).
-_TURN_META = ("cluster", "speaker_confidence", "person", "given", "seconds", "basis", "best")
+_TURN_META = (
+    "cluster",
+    "speaker_confidence",
+    "person",
+    "given",
+    "seconds",
+    "basis",
+    "best",
+)
 
 
 def _merge_same_speaker(segments: list[Segment], gap_s: float) -> list[Segment]:
@@ -639,7 +670,9 @@ def _merge_same_speaker(segments: list[Segment], gap_s: float) -> list[Segment]:
             and seg.start - prev.end <= gap_s
         ):
             meta = dict(prev.meta)
-            parts = list(meta.get("parts") or ([own(prev.meta)] if own(prev.meta) else []))
+            parts = list(
+                meta.get("parts") or ([own(prev.meta)] if own(prev.meta) else [])
+            )
             if own(seg.meta):
                 parts.append(own(seg.meta))
             if parts:
@@ -696,7 +729,9 @@ def who_said_what(
     if turns is not None and hints:
         warnings.warn("Speaker hints are ignored when turns are given", stacklevel=2)
     needs_wav = turns is None or identify is not None
-    wav_context = mono_16k_wav(audio, sample_rate=sample_rate) if needs_wav else nullcontext()
+    wav_context = (
+        mono_16k_wav(audio, sample_rate=sample_rate) if needs_wav else nullcontext()
+    )
     with wav_context as wav:
         if turns is None:
             turns = (diarizer or pyannote_diarizer())(wav, **hints)
@@ -716,7 +751,9 @@ def who_said_what(
     return out.with_meta(turns=[[t.start, t.end, t.cluster] for t in turns])
 
 
-def resolve_identify(ref: Union[None, str, Identify], **factory_kwargs) -> Optional[Identify]:
+def resolve_identify(
+    ref: Union[None, str, Identify], **factory_kwargs
+) -> Optional[Identify]:
     """An ``identify`` from a ``"module:factory"`` reference (called with ``factory_kwargs``).
 
     Lets a command line name an identifier that lives in another package without this
@@ -819,18 +856,26 @@ def check_output_path(out: Union[str, os.PathLike]) -> Path:
     """``out`` as a path for :func:`write_outputs`, refused before any work if unusable."""
     out = Path(out)
     if out.suffix.lower() == ".md":
-        raise ValueError(f"{out} is where the Markdown goes: name the JSON file (e.g. .json)")
+        raise ValueError(
+            f"{out} is where the Markdown goes: name the JSON file (e.g. .json)"
+        )
     if not out.parent.is_dir():
         raise ValueError(f"No folder {out.parent} to write {out.name} in")
     return out
 
 
-def write_outputs(transcript: Transcript, out: Union[str, os.PathLike]) -> tuple[Path, Path]:
+def write_outputs(
+    transcript: Transcript, out: Union[str, os.PathLike]
+) -> tuple[Path, Path]:
     """Write ``out`` (JSON, :func:`turns_json`) and the Markdown beside it (``.md``)."""
     import json
 
     out = check_output_path(out)
     md = out.with_suffix(".md")
-    out.write_text(json.dumps(turns_json(transcript), indent=2, ensure_ascii=False, default=jsonable))
+    out.write_text(
+        json.dumps(
+            turns_json(transcript), indent=2, ensure_ascii=False, default=jsonable
+        )
+    )
     md.write_text(turns_markdown(transcript) + "\n")
     return out, md

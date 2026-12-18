@@ -5,7 +5,6 @@ turns their signatures into subcommands and options. Run ``scribed <command>
 --help`` (after ``pip install 'scribed[cli]'``) or ``python -m scribed <command>``.
 """
 
-
 import json
 from typing import Optional
 
@@ -278,6 +277,7 @@ def status(*, level: str = "all", run_tests: bool = False, names: bool = False):
 
 # SSOT list of CLI-dispatchable functions.
 
+
 def diarize(
     audio: str,
     *,
@@ -372,7 +372,9 @@ def who_said_what(
     if out:
         return "\n".join(str(p) for p in d.write_outputs(result, out))
     if output == "json":
-        return json.dumps(d.turns_json(result), indent=2, ensure_ascii=False, default=d.jsonable)
+        return json.dumps(
+            d.turns_json(result), indent=2, ensure_ascii=False, default=d.jsonable
+        )
     return d.turns_markdown(result)
 
 
@@ -396,14 +398,21 @@ def parse_labels(text: Optional[str]) -> dict:
             except ValueError:
                 value = None
             if value is not None and not 0 <= value <= 1:  # nan fails both
-                raise ValueError(f"A confidence is between 0 and 1, got {conf!r} in {part.strip()!r}")
-            out[key.strip()] = {"label": head.strip(), "confidence": value} if value is not None else name.strip()
+                raise ValueError(
+                    f"A confidence is between 0 and 1, got {conf!r} in {part.strip()!r}"
+                )
+            out[key.strip()] = (
+                {"label": head.strip(), "confidence": value}
+                if value is not None
+                else name.strip()
+            )
     return out
 
 
 def _read_json(path: str):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
 
 _dispatch_funcs = [
     transcribe,

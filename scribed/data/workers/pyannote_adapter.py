@@ -40,8 +40,10 @@ def load(
         pipeline.segmentation_batch_size = int(segmentation_batch_size)
     if not device:  # the fastest this machine has
         mps = getattr(torch.backends, "mps", None)
-        device = "cuda" if torch.cuda.is_available() else (
-            "mps" if mps is not None and mps.is_available() else "cpu"
+        device = (
+            "cuda"
+            if torch.cuda.is_available()
+            else ("mps" if mps is not None and mps.is_available() else "cpu")
         )
     pipeline.to(torch.device(device))
     return {"pipeline": pipeline}
@@ -62,7 +64,9 @@ def diarize(state, audio, num_speakers=None, min_speakers=None, max_speakers=Non
         )
         if v is not None
     }
-    output = state["pipeline"]({"waveform": waveform, "sample_rate": sample_rate}, **options)
+    output = state["pipeline"](
+        {"waveform": waveform, "sample_rate": sample_rate}, **options
+    )
     # pyannote 4 returns a DiarizeOutput; 3.x the Annotation itself
     annotation = getattr(output, "speaker_diarization", output)
     turns = [
