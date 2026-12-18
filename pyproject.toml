@@ -58,6 +58,7 @@ elevenlabs = ["elevenlabs>=1.57.0,!=2.18.*,!=2.19.*,!=2.20.0"]  # first with `cl
 # --- feature extras ---
 cli = ["cw>=0.1.1,<0.2", "argcomplete>=3"]  # the `scribed` command
 audio = ["soundfile>=0.12", "numpy>=1.23"]  # audio loading / normalization helpers
+diarize = ["ps>=0.1.19", "soundfile>=0.12", "numpy>=1.23"]  # local diarization: pyannote in an isolated env that ps.isolated builds (needs uv)
 streaming = ["soundfile>=0.12", "numpy>=1.23"]  # real-time transcribe_live (soxr optional, for fast resampling)
 mic = ["sounddevice>=0.4"]  # scribed.from_mic() live device capture
 table = ["pandas>=1.5"]  # catalog.to_dataframe()

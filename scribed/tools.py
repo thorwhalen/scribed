@@ -5,7 +5,6 @@ turns their signatures into subcommands and options. Run ``scribed <command>
 --help`` (after ``pip install 'scribed[cli]'``) or ``python -m scribed <command>``.
 """
 
-from __future__ import annotations
 
 import json
 from typing import Optional
@@ -23,6 +22,8 @@ __all__ = [
     "doctor",
     "install",
     "status",
+    "diarize",
+    "who_said_what",
 ]
 
 
@@ -276,6 +277,134 @@ def status(*, level: str = "all", run_tests: bool = False, names: bool = False):
 
 
 # SSOT list of CLI-dispatchable functions.
+
+def diarize(
+    audio: str,
+    *,
+    num_speakers: Optional[int] = None,
+    min_speakers: Optional[int] = None,
+    max_speakers: Optional[int] = None,
+    model: Optional[str] = None,
+    device: Optional[str] = None,
+):
+    """Diarize a recording on this machine: JSON ``[[start, end, cluster], ...]``.
+
+    Runs pyannote in an isolated environment that scribed builds once (needs
+    ``$HF_TOKEN`` with the pyannote model terms accepted, the first time).
+
+    :param audio: Path or http(s) URL to the audio.
+    :param num_speakers: The number of voices, when known.
+    :param min_speakers: At least this many voices.
+    :param max_speakers: At most this many voices.
+    :param model: The pyannote pipeline (default ``pyannote/speaker-diarization-3.1``).
+    :param device: ``cpu``, ``mps`` or ``cuda`` (default: the fastest available; ``cuda``
+        on Linux only).
+    """
+    from scribed import diarize as d
+
+    diarizer = d.pyannote_diarizer(model=model or d.DFLT_PYANNOTE_MODEL, device=device)
+    turns = d.diarize(
+        audio,
+        diarizer=diarizer,
+        num_speakers=num_speakers,
+        min_speakers=min_speakers,
+        max_speakers=max_speakers,
+    )
+    return json.dumps([[t.start, t.end, t.cluster] for t in turns])
+
+
+def who_said_what(
+    audio: str,
+    *,
+    transcript: Optional[str] = None,
+    turns: Optional[str] = None,
+    labels: Optional[str] = None,
+    identify: Optional[str] = None,
+    language: Optional[str] = None,
+    backend: Optional[str] = None,
+    num_speakers: Optional[int] = None,
+    min_speakers: Optional[int] = None,
+    max_speakers: Optional[int] = None,
+    output: str = "md",
+    out: Optional[str] = None,
+):
+    """A speaker-labelled transcript: diarize locally, then a speaker on every turn.
+
+    Speakers are named ``Speaker A``, ``Speaker B``... unless ``--identify`` names
+    voices (voxy's ``who-said-what`` passes its voice-print matcher) or ``--labels``
+    names them for this transcript only.
+
+    :param audio: Path or http(s) URL to the audio.
+    :param transcript: An existing transcript file of it (JSON with word times is best);
+        default: transcribe it with word timestamps.
+    :param turns: A diarization JSON from ``scribed diarize``, or a who-said-what JSON
+        (skip diarizing again).
+    :param labels: Names for this transcript: ``"Speaker A=Ada,Speaker B=Carl@0.6"`` (keys
+        are labels or cluster ids; ``@`` a confidence, for a guess from context).
+    :param identify: A ``module:factory`` making the identifier, e.g.
+        ``voxy.voiceprints:identifier`` (a callable, from Python).
+    :param language: Language hint for transcription.
+    :param backend: Transcription backend (when no transcript is given).
+    :param num_speakers: The number of voices, when known.
+    :param min_speakers: At least this many voices.
+    :param max_speakers: At most this many voices.
+    :param output: ``md`` (one line per turn) or ``json``.
+    :param out: Write the JSON here and the Markdown beside it (``.md``); returns the paths.
+    """
+    from scribed import diarize as d
+
+    if output not in d.OUTPUT_FORMATS:
+        raise ValueError(f"output is one of {d.OUTPUT_FORMATS}, got {output!r}")
+    if out:
+        d.check_output_path(out)
+    options = {k: v for k, v in (("language", language), ("backend", backend)) if v}
+    result = d.who_said_what(
+        audio,
+        transcript=transcript,
+        turns=_read_json(turns) if turns else None,
+        identify=d.resolve_identify(identify),
+        labels=parse_labels(labels),
+        num_speakers=num_speakers,
+        min_speakers=min_speakers,
+        max_speakers=max_speakers,
+        **options,
+    )
+    if out:
+        return "\n".join(str(p) for p in d.write_outputs(result, out))
+    if output == "json":
+        return json.dumps(d.turns_json(result), indent=2, ensure_ascii=False, default=d.jsonable)
+    return d.turns_markdown(result)
+
+
+def parse_labels(text: Optional[str]) -> dict:
+    """``"Speaker A=Ada, S1=Carl@0.6"`` -> names, with a confidence after ``@`` (default 1).
+
+    An ``@`` followed by something other than a number is part of the name.
+
+    >>> parse_labels("Speaker A=Ada, S1=Carl@0.6, S2=a@b.c")
+    {'Speaker A': 'Ada', 'S1': {'label': 'Carl', 'confidence': 0.6}, 'S2': 'a@b.c'}
+    """
+    out = {}
+    for part in (text or "").split(","):
+        if part.strip():
+            key, _, name = part.partition("=")
+            if not name.strip():
+                raise ValueError(f"A label needs KEY=NAME, got {part.strip()!r}")
+            head, at, conf = name.rpartition("@")
+            try:
+                value = float(conf) if at else None
+            except ValueError:
+                value = None
+            if value is not None and not 0 <= value <= 1:  # nan fails both
+                raise ValueError(f"A confidence is between 0 and 1, got {conf!r} in {part.strip()!r}")
+            out[key.strip()] = {"label": head.strip(), "confidence": value} if value is not None else name.strip()
+    return out
+
+
+def _read_json(path: str):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
 _dispatch_funcs = [
     transcribe,
     backends,
@@ -287,4 +416,6 @@ _dispatch_funcs = [
     doctor,
     install,
     status,
+    diarize,
+    who_said_what,
 ]

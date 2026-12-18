@@ -53,6 +53,7 @@ from scribed.base import (
     Word,
 )
 from scribed.readers import read_transcript
+from scribed.diarize import who_said_what  # also makes scribed.diarize the module
 from scribed.catalog import BackendInfo, Catalog, catalog
 from scribed.registry import (
     get_config,
@@ -86,6 +87,7 @@ from scribed.status import (
 )
 
 __all__ = [
+    "who_said_what",
     "read_transcript",
     "transcribe",
     "transcribe_text",
