@@ -7,6 +7,7 @@ environment and ``$HF_TOKEN``, so it runs only with ``SCRIBED_TEST_PYANNOTE=1``.
 
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -202,7 +203,7 @@ def test_pyannote_diarizer_builds_one_worker_per_spec(monkeypatch, tmp_path):
     diarizer = d.pyannote_diarizer()
     assert diarizer("a.wav", num_speakers=2) == [d.Turn(0.0, 1.0, "S0")]
     diarizer("b.wav")
-    assert len(built) == 1 and built[0][0].endswith("envs/pyannote/bin/python")
+    assert len(built) == 1 and Path(built[0][0].rsplit("/bin/", 1)[0]).parts[-2:] == ("envs", "pyannote")
     assert calls[0][1]["num_speakers"] == 2
     with pytest.raises(ValueError, match="requirements="):
         d.pyannote_diarizer(model="someone/else")
@@ -222,11 +223,13 @@ def test_cli_parse_labels():
 
 
 def _write_silence(path, *, seconds):
-    import numpy as np
+    import wave
 
-    from scribed.audio import to_wav_bytes
-
-    path.write_bytes(to_wav_bytes(np.zeros(16000 * seconds, dtype="float32"), 16000))
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(b"\x00\x00" * 16000 * seconds)
 
 
 # --- opt-in: the real pyannote diarizer on synthetic voices -------------------------
