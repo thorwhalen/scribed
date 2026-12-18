@@ -131,6 +131,23 @@ scribed.list_backends("word_timestamps")  # backends that return word times
 Any other backend downloads the address first. The address is handed to the third party,
 so for one it cannot reach (a private network) pass `remote_fetch=False` to download it here.
 
+## Who said what: local diarization
+
+```python
+import scribed
+
+t = scribed.who_said_what("meeting.m4a", language="fr")   # diarize + transcribe, all local
+for seg in t:
+    print(seg.start, seg.speaker, seg.text)                # Speaker A, Speaker B, ...
+print(scribed.diarize.turns_markdown(t))                   # one line per turn
+t = scribed.who_said_what("meeting.m4a", transcript="meeting.json",  # reuse a transcript
+                          labels={"Speaker B": "Ada"})       # names for this transcript only
+```
+
+`scribed.diarize.diarize(audio)` returns the turns alone. The default diarizer is pyannote’s `speaker-diarization-3.1`, run on your machine in an isolated environment scribed builds once under `~/.local/share/scribed/envs/` (needs `uv`, and `$HF_TOKEN` from an account that accepted the terms of the gated models, the first time), so torch never enters your own environment; `pyannote_diarizer(model="pyannote/speaker-diarization-community-1")` runs pyannote 4 in an environment of its own. Three seams: `diarizer=` (any `(wav_path, **hints) -> turns`), `identify=` (names the clusters it can, the rest are lettered; voxy’s `voiceprints.identifier()` matches enrolled voice prints), and `labels=`. CLI: `scribed diarize meeting.m4a`, `scribed who-said-what meeting.m4a --transcript meeting.json --out meeting.speakers.json` (writes the JSON and a Markdown beside it; `--identify voxy.voiceprints:identifier` names enrolled voices).
+
+Models it downloads from huggingface.co: pyannote/speaker-diarization-3.1 and pyannote/segmentation-3.0 (MIT, gated: accept their terms) and pyannote/wespeaker-voxceleb-resnet34-LM (CC-BY-4.0: credit it if you redistribute it).
+
 ## Three tiers of access
 
 ```python

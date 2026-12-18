@@ -118,6 +118,7 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.base.html">scribed.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.catalog.html">scribed.catalog</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.credentials.html">scribed.credentials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.diarize.html">scribed.diarize</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.make_backend.html">scribed.make_backend</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.readers.html">scribed.readers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.registry.html">scribed.registry</a></li>
@@ -220,6 +221,8 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.apply_labels">apply_labels() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.base.html#scribed.base.TimeSpan.as_seconds">as_seconds (scribed.base.TimeSpan property)</a>
 
       <ul style="list-style-type:none">
@@ -238,12 +241,16 @@
         <li><a href="_autosummary/scribed.html#scribed.Transcript.as_textgrid">(scribed.Transcript method)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.as_turns">as_turns() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.base.html#scribed.base.Transcript.as_vtt">as_vtt() (scribed.base.Transcript method)</a>
 
       <ul style="list-style-type:none">
         <li><a href="_autosummary/scribed.html#scribed.Transcript.as_vtt">(scribed.Transcript method)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.assign_speakers">assign_speakers() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.base.html#scribed.base.Transcript.at_speaker">at_speaker() (scribed.base.Transcript method)</a>
 
       <ul style="list-style-type:none">
@@ -322,13 +329,19 @@
 </li>
       <li><a href="_autosummary/scribed.util.html#scribed.util.check_import">check_import() (in module scribed.util)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.check_output_path">check_output_path() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.util.html#scribed.util.classify_input">classify_input() (in module scribed.util)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="_autosummary/scribed.util.html#scribed.util.cleanup_temp">cleanup_temp() (in module scribed.util)</a>
 </li>
       <li><a href="_autosummary/scribed.registry.html#scribed.registry.clear_registry">clear_registry() (in module scribed.registry)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.close_diarizers">close_diarizers() (in module scribed.diarize)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.complete_identities">complete_identities() (in module scribed.diarize)</a>
 </li>
       <li><a href="_autosummary/scribed.base.html#scribed.base.Segment.confidence">confidence (scribed.base.Segment attribute)</a>
 
@@ -340,6 +353,8 @@
         <li><a href="_autosummary/scribed.html#scribed.Word.confidence">(scribed.Word attribute)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.CONTINUATION_PREFIXES">CONTINUATION_PREFIXES (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.html#scribed.BaseTranscriberAdapter.credential">credential() (scribed.BaseTranscriberAdapter method)</a>
 
       <ul style="list-style-type:none">
@@ -357,6 +372,8 @@
   <h2 id="D">D</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.data_dir">data_dir() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.backends.whisperx.adapter.html#scribed.backends.whisperx.adapter.DEFAULT_COMPUTE_TYPES">DEFAULT_COMPUTE_TYPES (in module scribed.backends.whisperx.adapter)</a>
 </li>
       <li><a href="_autosummary/scribed.backends.mlx_whisper.config.html#scribed.backends.mlx_whisper.config.DEFAULT_MODEL">DEFAULT_MODEL (in module scribed.backends.mlx_whisper.config)</a>
@@ -369,12 +386,30 @@
       </ul></li>
       <li><a href="_autosummary/scribed.readers.html#scribed.readers.detect_format">detect_format() (in module scribed.readers)</a>
 </li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.DFLT_ABSORB_WORDS">DFLT_ABSORB_WORDS (in module scribed.diarize)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.DFLT_DIARIZE_THREADS">DFLT_DIARIZE_THREADS (in module scribed.diarize)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.DFLT_EMBEDDING_BATCH_SIZE">DFLT_EMBEDDING_BATCH_SIZE (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.backends.google_speech.adapter.html#scribed.backends.google_speech.adapter.DFLT_LANGUAGE_CODE">DFLT_LANGUAGE_CODE (in module scribed.backends.google_speech.adapter)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.DFLT_MERGE_GAP_S">DFLT_MERGE_GAP_S (in module scribed.diarize)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.DFLT_NEAREST_TURN_S">DFLT_NEAREST_TURN_S (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.backends.google_speech.adapter.html#scribed.backends.google_speech.adapter.DFLT_OP_TIMEOUT">DFLT_OP_TIMEOUT (in module scribed.backends.google_speech.adapter)</a>
 </li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.DFLT_PYANNOTE_MODEL">DFLT_PYANNOTE_MODEL (in module scribed.diarize)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.diarize">diarize() (in module scribed.diarize)</a>
+
+      <ul style="list-style-type:none">
+        <li><a href="_autosummary/scribed.tools.html#scribed.tools.diarize">(in module scribed.tools)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/scribed.html#scribed.doctor">doctor() (in module scribed)</a>
 
       <ul style="list-style-type:none">
@@ -431,6 +466,8 @@
         <li><a href="_autosummary/scribed.tools.html#scribed.tools.find">(in module scribed.tools)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.first_appearance">first_appearance() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.readers.html#scribed.readers.FORMATS">FORMATS (in module scribed.readers)</a>
 </li>
   </ul></td>
@@ -548,6 +585,15 @@
   </tr>
       </table>
   
+  <h2 id="J">J</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.jsonable">jsonable() (in module scribed.diarize)</a>
+</li>
+  </ul></td>
+  </tr>
+      </table>
+  
   <h2 id="K">K</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
@@ -566,10 +612,12 @@
         <li><a href="_autosummary/scribed.html#scribed.Segment.language">(scribed.Segment attribute)</a>
 </li>
       </ul></li>
-      <li><a href="_autosummary/scribed.textgrid.html#scribed.textgrid.LINE_TIERS">LINE_TIERS (in module scribed.textgrid)</a>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.letter_labels">letter_labels() (in module scribed.diarize)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="_autosummary/scribed.textgrid.html#scribed.textgrid.LINE_TIERS">LINE_TIERS (in module scribed.textgrid)</a>
+</li>
       <li><a href="_autosummary/scribed.html#scribed.list_backends">list_backends() (in module scribed)</a>
 
       <ul style="list-style-type:none">
@@ -711,6 +759,8 @@
 </li>
         <li><a href="_autosummary/scribed.credentials.html#module-scribed.credentials">scribed.credentials</a>
 </li>
+        <li><a href="_autosummary/scribed.diarize.html#module-scribed.diarize">scribed.diarize</a>
+</li>
         <li><a href="_autosummary/scribed.make_backend.html#module-scribed.make_backend">scribed.make_backend</a>
 </li>
         <li><a href="_autosummary/scribed.readers.html#module-scribed.readers">scribed.readers</a>
@@ -738,6 +788,8 @@
         <li><a href="_autosummary/scribed.backends.whisperx.adapter.html#scribed.backends.whisperx.adapter.Adapter.module_name">(scribed.backends.whisperx.adapter.Adapter attribute)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.mono_16k_wav">mono_16k_wav() (in module scribed.diarize)</a>
+</li>
   </ul></td>
   </tr>
       </table>
@@ -795,13 +847,17 @@
       </ul></li>
       <li><a href="_autosummary/scribed.readers.html#scribed.readers.parse_timestamp">parse_timestamp() (in module scribed.readers)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="_autosummary/scribed.textgrid.html#scribed.textgrid.PHONE_TIERS">PHONE_TIERS (in module scribed.textgrid)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="_autosummary/scribed.registry.html#scribed.registry.PRIMARY_CAPABILITY">PRIMARY_CAPABILITY (in module scribed.registry)</a>
 </li>
       <li><a href="_autosummary/scribed.credentials.html#scribed.credentials.PROVIDER_ENV_VARS">PROVIDER_ENV_VARS (in module scribed.credentials)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.pyannote_diarizer">pyannote_diarizer() (in module scribed.diarize)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.PYANNOTE_ENVS">PYANNOTE_ENVS (in module scribed.diarize)</a>
 </li>
   </ul></td>
   </tr>
@@ -835,6 +891,8 @@
 </li>
       </ul></li>
       <li><a href="_autosummary/scribed.credentials.html#scribed.credentials.resolve_credential">resolve_credential() (in module scribed.credentials)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.resolve_identify">resolve_identify() (in module scribed.diarize)</a>
 </li>
       <li><a href="_autosummary/scribed.backends.mlx_whisper.adapter.html#scribed.backends.mlx_whisper.adapter.resolve_model_repo">resolve_model_repo() (in module scribed.backends.mlx_whisper.adapter)</a>
 </li>
@@ -1077,8 +1135,6 @@
         <li><a href="_autosummary/scribed.backends.vosk.config.html#module-scribed.backends.vosk.config">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li>
     scribed.backends.whisper
 
@@ -1086,6 +1142,8 @@
         <li><a href="_autosummary/scribed.backends.whisper.html#module-scribed.backends.whisper">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li>
     scribed.backends.whisper.adapter
 
@@ -1154,6 +1212,13 @@
 
       <ul style="list-style-type:none">
         <li><a href="_autosummary/scribed.credentials.html#module-scribed.credentials">module</a>
+</li>
+      </ul></li>
+      <li>
+    scribed.diarize
+
+      <ul style="list-style-type:none">
+        <li><a href="_autosummary/scribed.diarize.html#module-scribed.diarize">module</a>
 </li>
       </ul></li>
       <li>
@@ -1258,6 +1323,8 @@
         <li><a href="_autosummary/scribed.html#scribed.Transcript.speakers">(scribed.Transcript property)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.speaking_time">speaking_time() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.base.html#scribed.base.Transcript.srt">srt (scribed.base.Transcript property)</a>
 
       <ul style="list-style-type:none">
@@ -1313,8 +1380,6 @@
       </ul></li>
       <li><a href="_autosummary/scribed.html#scribed.BackendInfo.to_dict">to_dict() (scribed.BackendInfo method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="_autosummary/scribed.util.html#scribed.util.to_waveform">to_waveform() (in module scribed.util)</a>
 </li>
       <li><a href="_autosummary/scribed.html#scribed.transcribe">transcribe() (in module scribed)</a>
@@ -1327,6 +1392,8 @@
         <li><a href="_autosummary/scribed.make_backend.html#scribed.make_backend.BaseTranscriberAdapter.transcribe">(scribed.make_backend.BaseTranscriberAdapter method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="_autosummary/scribed.html#scribed.BaseTranscriberAdapter.transcribe_live">transcribe_live() (scribed.BaseTranscriberAdapter method)</a>
 
       <ul style="list-style-type:none">
@@ -1342,6 +1409,12 @@
 </li>
       </ul></li>
       <li><a href="_autosummary/scribed.textgrid.html#scribed.textgrid.trim_overlaps">trim_overlaps() (in module scribed.textgrid)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.Turn">Turn (class in scribed.diarize)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.turns_json">turns_json() (in module scribed.diarize)</a>
+</li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.turns_markdown">turns_markdown() (in module scribed.diarize)</a>
 </li>
   </ul></td>
   </tr>
@@ -1375,6 +1448,14 @@
   <h2 id="W">W</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="_autosummary/scribed.html#scribed.who_said_what">who_said_what() (in module scribed)</a>
+
+      <ul style="list-style-type:none">
+        <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.who_said_what">(in module scribed.diarize)</a>
+</li>
+        <li><a href="_autosummary/scribed.tools.html#scribed.tools.who_said_what">(in module scribed.tools)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/scribed.base.html#scribed.base.Segment.with_channel">with_channel() (scribed.base.Segment method)</a>
 
       <ul style="list-style-type:none">
@@ -1421,6 +1502,8 @@
         <li><a href="_autosummary/scribed.html#scribed.Transcript.words">(scribed.Transcript property)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/scribed.diarize.html#scribed.diarize.write_outputs">write_outputs() (in module scribed.diarize)</a>
+</li>
       <li><a href="_autosummary/scribed.textgrid.html#scribed.textgrid.write_tiers">write_tiers() (in module scribed.textgrid)</a>
 </li>
   </ul></td>
@@ -1431,7 +1514,7 @@
 </div></div>
 <aside id="right-sidebar" class="hidden text-sm xl:block">
 <div class="sticky top-16 -mt-10 max-h-[calc(var(--vh)-4rem)] overflow-y-auto pt-6 space-y-2">
-<a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#A">A</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#B">B</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#C">C</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#D">D</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#E">E</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#F">F</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#G">G</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#H">H</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#I">I</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#K">K</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#L">L</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#M">M</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#N">N</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#O">O</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#P">P</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#R">R</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#S">S</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#T">T</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#V">V</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#W">W</a>
+<a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#A">A</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#B">B</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#C">C</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#D">D</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#E">E</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#F">F</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#G">G</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#H">H</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#I">I</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#J">J</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#K">K</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#L">L</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#M">M</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#N">N</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#O">O</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#P">P</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#R">R</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#S">S</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#T">T</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#V">V</a><a class="pt-2 block text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-offset-[-1px]" href="#W">W</a>
 </div>
 </aside>
           </main>
@@ -1445,7 +1528,7 @@
 </footer>
     </div>
     
-    <script src="_static/documentation_options.js?v=f91d8841"></script>
+    <script src="_static/documentation_options.js?v=5d650c58"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>

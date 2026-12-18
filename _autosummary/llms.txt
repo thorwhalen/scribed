@@ -48,6 +48,7 @@
 - [scribed.base](scribed.base.html.md): Core types and normalized result objects for scribed.
 - [scribed.catalog](scribed.catalog.html.md): ocracy.kit.ledger.Catalog bound to scribed’s data.
 - [scribed.credentials](scribed.credentials.html.md): Credential resolution for remote transcription backends.
+- [scribed.diarize](scribed.diarize.html.md): Who said what: diarize a recording locally, then put a speaker on every word.
 - [scribed.make_backend](scribed.make_backend.html.md): Abstraction tools for building transcription facades.
 - [scribed.readers](scribed.readers.html.md): Read a transcript back into a Transcript.
 - [scribed.registry](scribed.registry.html.md): Backend discovery, registration, and lazy loading.

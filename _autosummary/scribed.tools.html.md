@@ -8,17 +8,19 @@ turns their signatures into subcommands and options. Run `scribed <command>
 
 ### Functions
 
-| [`transcribe`](#scribed.tools.transcribe)(audio, \*[, backend, language, ...])   | Transcribe an audio file/URL and print the result.                                  |
-|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`backends`](#scribed.tools.backends)(\*[, capability])                        | List the backends scribed can run right now (optionally by capability).             |
-| [`info`](#scribed.tools.info)(backend_id)                                  | Print a backend's full ledger record as JSON.                                       |
-| [`find`](#scribed.tools.find)(\*[, local, remote, free, implemented, ...]) | Filter the ledger and print matching backends (id, where, pricing, best-for).       |
-| [`scaffold`](#scribed.tools.scaffold)(backend_id, \*[, dest])                  | Generate a new backend package from its ledger entry.                               |
-| [`validate`](#scribed.tools.validate)(backend_id)                              | Smoke-test a backend adapter end to end and print the report.                       |
-| [`requirements`](#scribed.tools.requirements)(backend_id, \*[, gpu])               | Show what a backend needs to run (pip, system deps, GPU, weights, creds).           |
-| [`doctor`](#scribed.tools.doctor)()                                          | Report which backends are usable now, and how to install the rest.                  |
-| [`install`](#scribed.tools.install)(backend_id, \*[, gpu, yes])               | Plan (default) or run (`--yes`) the pip install for a backend.                      |
-| [`status`](#scribed.tools.status)(\*[, level, run_tests, names])             | Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested). |
+| [`transcribe`](#scribed.tools.transcribe)(audio, \*[, backend, language, ...])    | Transcribe an audio file/URL and print the result.                                  |
+|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`backends`](#scribed.tools.backends)(\*[, capability])                         | List the backends scribed can run right now (optionally by capability).             |
+| [`info`](#scribed.tools.info)(backend_id)                                   | Print a backend's full ledger record as JSON.                                       |
+| [`find`](#scribed.tools.find)(\*[, local, remote, free, implemented, ...])  | Filter the ledger and print matching backends (id, where, pricing, best-for).       |
+| [`scaffold`](#scribed.tools.scaffold)(backend_id, \*[, dest])                   | Generate a new backend package from its ledger entry.                               |
+| [`validate`](#scribed.tools.validate)(backend_id)                               | Smoke-test a backend adapter end to end and print the report.                       |
+| [`requirements`](#scribed.tools.requirements)(backend_id, \*[, gpu])                | Show what a backend needs to run (pip, system deps, GPU, weights, creds).           |
+| [`doctor`](#scribed.tools.doctor)()                                           | Report which backends are usable now, and how to install the rest.                  |
+| [`install`](#scribed.tools.install)(backend_id, \*[, gpu, yes])                | Plan (default) or run (`--yes`) the pip install for a backend.                      |
+| [`status`](#scribed.tools.status)(\*[, level, run_tests, names])              | Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested). |
+| [`diarize`](#scribed.tools.diarize)(audio, \*[, num_speakers, ...])            | Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.           |
+| [`who_said_what`](#scribed.tools.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript: diarize locally, then a speaker on every turn.       |
 
 ### scribed.tools.backends(`*`, capability=None)
 
@@ -26,6 +28,22 @@ List the backends scribed can run right now (optionally by capability).
 
 * **Parameters:**
   **capability** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Filter to a capability, e.g. `diarize`, `stream`, `translate`.
+
+### scribed.tools.diarize(audio, `*`, num_speakers=None, min_speakers=None, max_speakers=None, model=None, device=None)
+
+Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.
+
+Runs pyannote in an isolated environment that scribed builds once (needs
+`$HF_TOKEN` with the pyannote model terms accepted, the first time).
+
+* **Parameters:**
+  * **audio** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path or http(s) URL to the audio.
+  * **num_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The number of voices, when known.
+  * **min_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At least this many voices.
+  * **max_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At most this many voices.
+  * **model** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – The pyannote pipeline (default `pyannote/speaker-diarization-3.1`).
+  * **device** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – `cpu`, `mps` or `cuda` (default: the fastest available; `cuda`
+    on Linux only).
 
 ### scribed.tools.doctor()
 
@@ -112,3 +130,29 @@ Smoke-test a backend adapter end to end and print the report.
 
 * **Parameters:**
   **backend_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The backend id to validate (e.g. `faster-whisper`).
+
+### scribed.tools.who_said_what(audio, `*`, transcript=None, turns=None, labels=None, identify=None, language=None, backend=None, num_speakers=None, min_speakers=None, max_speakers=None, output='md', out=None)
+
+A speaker-labelled transcript: diarize locally, then a speaker on every turn.
+
+Speakers are named `Speaker A`, `Speaker B`… unless `--identify` names
+voices (voxy’s `who-said-what` passes its voice-print matcher) or `--labels`
+names them for this transcript only.
+
+* **Parameters:**
+  * **audio** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path or http(s) URL to the audio.
+  * **transcript** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – An existing transcript file of it (JSON with word times is best);
+    default: transcribe it with word timestamps.
+  * **turns** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – A diarization JSON from `scribed diarize`, or a who-said-what JSON
+    (skip diarizing again).
+  * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Names for this transcript: `"Speaker A=Ada,Speaker B=Carl@0.6"` (keys
+    are labels or cluster ids; `@` a confidence, for a guess from context).
+  * **identify** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – A `module:factory` making the identifier, e.g.
+    `voxy.voiceprints:identifier` (a callable, from Python).
+  * **language** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Language hint for transcription.
+  * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Transcription backend (when no transcript is given).
+  * **num_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The number of voices, when known.
+  * **min_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At least this many voices.
+  * **max_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At most this many voices.
+  * **output** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `md` (one line per turn) or `json`.
+  * **out** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write the JSON here and the Markdown beside it (`.md`); returns the paths.

@@ -1,4 +1,4 @@
-> built 2026-12-14 19:04 UTC from 2e7364f (main) · scribed 0.0.24. Details: build_info.json
+> built 2026-12-18 19:47 UTC from 131e8eb (main) · scribed 0.0.25. Details: build_info.json
 
 # index.html.md
 
@@ -135,6 +135,23 @@ scribed.list_backends("word_timestamps")  # backends that return word times
 Any other backend downloads the address first. The address is handed to the third party,
 so for one it cannot reach (a private network) pass `remote_fetch=False` to download it here.
 
+## Who said what: local diarization
+
+```python
+import scribed
+
+t = scribed.who_said_what("meeting.m4a", language="fr")   # diarize + transcribe, all local
+for seg in t:
+    print(seg.start, seg.speaker, seg.text)                # Speaker A, Speaker B, ...
+print(scribed.diarize.turns_markdown(t))                   # one line per turn
+t = scribed.who_said_what("meeting.m4a", transcript="meeting.json",  # reuse a transcript
+                          labels={"Speaker B": "Ada"})       # names for this transcript only
+```
+
+`scribed.diarize.diarize(audio)` returns the turns alone. The default diarizer is pyannote’s `speaker-diarization-3.1`, run on your machine in an isolated environment scribed builds once under `~/.local/share/scribed/envs/` (needs `uv`, and `$HF_TOKEN` from an account that accepted the terms of the gated models, the first time), so torch never enters your own environment; `pyannote_diarizer(model="pyannote/speaker-diarization-community-1")` runs pyannote 4 in an environment of its own. Three seams: `diarizer=` (any `(wav_path, **hints) -> turns`), `identify=` (names the clusters it can, the rest are lettered; voxy’s `voiceprints.identifier()` matches enrolled voice prints), and `labels=`. CLI: `scribed diarize meeting.m4a`, `scribed who-said-what meeting.m4a --transcript meeting.json --out meeting.speakers.json` (writes the JSON and a Markdown beside it; `--identify voxy.voiceprints:identifier` names enrolled voices).
+
+Models it downloads from huggingface.co: pyannote/speaker-diarization-3.1 and pyannote/segmentation-3.0 (MIT, gated: accept their terms) and pyannote/wespeaker-voxceleb-resnet34-LM (CC-BY-4.0: credit it if you redistribute it).
+
 ## Three tiers of access
 
 ```python
@@ -263,30 +280,31 @@ scribed.services.deepgram.adapter                      # raw engine adapter
 
 ### Functions
 
-| [`read_transcript`](_autosummary/scribed.html.md#scribed.read_transcript)(source, \*[, fmt])                 | Read `source` (a path to a transcript file, or the transcript text itself).                                     |
-|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| [`transcribe`](_autosummary/scribed.html.md#scribed.transcribe)(audio, \*[, backend])                   | Transcribe audio with any backend, returning a normalized result.                                               |
-| [`transcribe_text`](_autosummary/scribed.html.md#scribed.transcribe_text)(audio, \*[, backend])              | Like [`transcribe()`](_autosummary/scribed.html.md#scribed.transcribe) but returns just the transcript text string. |
-| [`find`](_autosummary/scribed.html.md#scribed.find)(\*\*criteria)                                 | Filter the ledger; shorthand for `scribed.catalog.Catalog.filter()`.                                            |
-| [`list_backends`](_autosummary/scribed.html.md#scribed.list_backends)([capability, model])                 | Sorted ids of implemented backends, optionally filtered by capability.                                          |
-| [`register_backend`](_autosummary/scribed.html.md#scribed.register_backend)(backend_id, config[, adapter])    | Register a backend at runtime (for third-party plugins).                                                        |
-| [`get_default_backend`](_autosummary/scribed.html.md#scribed.get_default_backend)([capability, ...])             | Pick a sensible default backend id for a capability.                                                            |
-| [`get_config`](_autosummary/scribed.html.md#scribed.get_config)(backend_id)                             | A backend's `BACKEND_CONFIG` without loading its adapter.                                                       |
-| [`make_segment`](_autosummary/scribed.html.md#scribed.make_segment)(text, \*[, start, end, ...])          | Build a normalized [`Segment`](_autosummary/scribed.base.html.md#scribed.base.Segment).               |
-| [`make_word`](_autosummary/scribed.html.md#scribed.make_word)(text, \*[, start, end, confidence, ...]) | Build a normalized [`Word`](_autosummary/scribed.base.html.md#scribed.base.Word).                     |
-| [`scaffold_backend`](_autosummary/scribed.html.md#scribed.scaffold_backend)(backend_id, \*[, dest, ...])      | Create a new `scribed/backends/<id>/` package from the template.                                                |
-| [`validate_adapter`](_autosummary/scribed.html.md#scribed.validate_adapter)(backend_id, \*[, audio, ...])     | Smoke-test a backend adapter end to end, returning a report dict.                                               |
-| [`requirements`](_autosummary/scribed.html.md#scribed.requirements)(backend_id, \*[, gpu])                | Return structured install [`Requirements`](_autosummary/scribed.html.md#scribed.Requirements) for `backend_id`.       |
-| [`check`](_autosummary/scribed.html.md#scribed.check)(backend_id)                                  | Is `backend_id` importable / usable right now? (no install, no network).                                        |
-| [`doctor`](_autosummary/scribed.html.md#scribed.doctor)()                                           | Report which implemented backends are usable now and what the rest need.                                        |
-| [`install`](_autosummary/scribed.html.md#scribed.install)(backend_id, \*[, yes, gpu, verify, ...])   | Plan (and optionally run) the pip install for a backend.                                                        |
-| [`available_backends`](_autosummary/scribed.html.md#scribed.available_backends)()                               | Implemented backends whose dependency is importable right now.                                                  |
-| [`backend_ids`](_autosummary/scribed.html.md#scribed.backend_ids)([level, info, test_audio])             | Sorted backend ids at a readiness `level` (one of `LEVELS`).                                                    |
-| [`backend_info`](_autosummary/scribed.html.md#scribed.backend_info)([ids, run_tests, test_audio])         | Per-backend status: every ledger field plus `implemented`/`set_up`/`tested`.                                    |
-| [`status_table`](_autosummary/scribed.html.md#scribed.status_table)([ids, info, columns, ...])            | Render an aligned Markdown table of backend status (also plain-text readable).                                  |
-| [`names_with_sites`](_autosummary/scribed.html.md#scribed.names_with_sites)(ids, \*[, info])                  | `"Name (website), Name2 (website2), ..."` for `ids` (name, not id).                                             |
-| [`is_set_up`](_autosummary/scribed.html.md#scribed.is_set_up)(backend_id)                              | Ready to run here & now.                                                                                        |
-| [`is_tested`](_autosummary/scribed.html.md#scribed.is_tested)(backend_id, \*[, audio])                 | Actually run transcription on `audio` (a generated tone if None); True iff it worked.                           |
+| [`who_said_what`](_autosummary/scribed.html.md#scribed.who_said_what)(audio, \*[, transcript, turns, ...])   | A speaker-labelled transcript of `audio`, made on this machine.                                                 |
+|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| [`read_transcript`](_autosummary/scribed.html.md#scribed.read_transcript)(source, \*[, fmt])                   | Read `source` (a path to a transcript file, or the transcript text itself).                                     |
+| [`transcribe`](_autosummary/scribed.html.md#scribed.transcribe)(audio, \*[, backend])                     | Transcribe audio with any backend, returning a normalized result.                                               |
+| [`transcribe_text`](_autosummary/scribed.html.md#scribed.transcribe_text)(audio, \*[, backend])                | Like [`transcribe()`](_autosummary/scribed.html.md#scribed.transcribe) but returns just the transcript text string. |
+| [`find`](_autosummary/scribed.html.md#scribed.find)(\*\*criteria)                                   | Filter the ledger; shorthand for `scribed.catalog.Catalog.filter()`.                                            |
+| [`list_backends`](_autosummary/scribed.html.md#scribed.list_backends)([capability, model])                   | Sorted ids of implemented backends, optionally filtered by capability.                                          |
+| [`register_backend`](_autosummary/scribed.html.md#scribed.register_backend)(backend_id, config[, adapter])      | Register a backend at runtime (for third-party plugins).                                                        |
+| [`get_default_backend`](_autosummary/scribed.html.md#scribed.get_default_backend)([capability, ...])               | Pick a sensible default backend id for a capability.                                                            |
+| [`get_config`](_autosummary/scribed.html.md#scribed.get_config)(backend_id)                               | A backend's `BACKEND_CONFIG` without loading its adapter.                                                       |
+| [`make_segment`](_autosummary/scribed.html.md#scribed.make_segment)(text, \*[, start, end, ...])            | Build a normalized [`Segment`](_autosummary/scribed.base.html.md#scribed.base.Segment).               |
+| [`make_word`](_autosummary/scribed.html.md#scribed.make_word)(text, \*[, start, end, confidence, ...])   | Build a normalized [`Word`](_autosummary/scribed.base.html.md#scribed.base.Word).                     |
+| [`scaffold_backend`](_autosummary/scribed.html.md#scribed.scaffold_backend)(backend_id, \*[, dest, ...])        | Create a new `scribed/backends/<id>/` package from the template.                                                |
+| [`validate_adapter`](_autosummary/scribed.html.md#scribed.validate_adapter)(backend_id, \*[, audio, ...])       | Smoke-test a backend adapter end to end, returning a report dict.                                               |
+| [`requirements`](_autosummary/scribed.html.md#scribed.requirements)(backend_id, \*[, gpu])                  | Return structured install [`Requirements`](_autosummary/scribed.html.md#scribed.Requirements) for `backend_id`.       |
+| [`check`](_autosummary/scribed.html.md#scribed.check)(backend_id)                                    | Is `backend_id` importable / usable right now? (no install, no network).                                        |
+| [`doctor`](_autosummary/scribed.html.md#scribed.doctor)()                                             | Report which implemented backends are usable now and what the rest need.                                        |
+| [`install`](_autosummary/scribed.html.md#scribed.install)(backend_id, \*[, yes, gpu, verify, ...])     | Plan (and optionally run) the pip install for a backend.                                                        |
+| [`available_backends`](_autosummary/scribed.html.md#scribed.available_backends)()                                 | Implemented backends whose dependency is importable right now.                                                  |
+| [`backend_ids`](_autosummary/scribed.html.md#scribed.backend_ids)([level, info, test_audio])               | Sorted backend ids at a readiness `level` (one of `LEVELS`).                                                    |
+| [`backend_info`](_autosummary/scribed.html.md#scribed.backend_info)([ids, run_tests, test_audio])           | Per-backend status: every ledger field plus `implemented`/`set_up`/`tested`.                                    |
+| [`status_table`](_autosummary/scribed.html.md#scribed.status_table)([ids, info, columns, ...])              | Render an aligned Markdown table of backend status (also plain-text readable).                                  |
+| [`names_with_sites`](_autosummary/scribed.html.md#scribed.names_with_sites)(ids, \*[, info])                    | `"Name (website), Name2 (website2), ..."` for `ids` (name, not id).                                             |
+| [`is_set_up`](_autosummary/scribed.html.md#scribed.is_set_up)(backend_id)                                | Ready to run here & now.                                                                                        |
+| [`is_tested`](_autosummary/scribed.html.md#scribed.is_tested)(backend_id, \*[, audio])                   | Actually run transcription on `audio` (a generated tone if None); True iff it worked.                           |
 
 ### Classes
 
@@ -1083,6 +1101,27 @@ With `expect_text`, `ok` additionally requires the substring to appear.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### scribed.who_said_what(audio, `*`, transcript=None, turns=None, diarizer=None, identify=None, labels=None, num_speakers=None, min_speakers=None, max_speakers=None, sample_rate=None, assign_options=None, \*\*transcribe_options)
+
+A speaker-labelled transcript of `audio`, made on this machine.
+
+* **Parameters:**
+  * **audio** – The recording (path, URL, bytes, waveform).
+  * **transcript** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`Transcript`](_autosummary/scribed.base.html.md#scribed.base.Transcript), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – An existing transcript of it (a [`Transcript`](_autosummary/scribed.html.md#scribed.Transcript) or a file
+    [`Transcript.parse()`](_autosummary/scribed.html.md#scribed.Transcript.parse) reads, ideally with word times); default: transcribe
+    with `scribed.transcribe(audio, word_timestamps=True, **transcribe_options)`.
+  * **turns** – Existing diarization turns, or a who-said-what JSON (skip [`diarize()`](_autosummary/scribed.diarize.html.md#module-scribed.diarize)).
+  * **diarizer** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]]]) – See [`diarize()`](_autosummary/scribed.diarize.html.md#module-scribed.diarize).
+  * **identify** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]], [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]]) – `(wav_path, turns) -> {cluster: {"label", "confidence", ...}}` for
+    the clusters it names (the rest get letters); voxy’s
+    `voiceprints.identifier()` matches enrolled voice prints.
+  * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]]) – Names for this transcript only, by cluster or label
+    (`{"Speaker B": "Ada"}`, or `{"S1": {"label": "Ada", "confidence": 0.6}}`).
+  * **sample_rate** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The sample rate of a numpy `audio`.
+  * **assign_options** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – Keyword arguments of `assign_speakers()`.
+* **Return type:**
+  [`Transcript`](_autosummary/scribed.base.html.md#scribed.base.Transcript)
+
 ### Modules
 
 | [`backends`](_autosummary/scribed.backends.html.md#module-scribed.backends)         | Implemented speech-to-text backends.                                                                               |
@@ -1090,6 +1129,7 @@ With `expect_text`, `ok` additionally requires the substring to appear.
 | [`base`](_autosummary/scribed.base.html.md#module-scribed.base)                 | Core types and normalized result objects for scribed.                                                              |
 | [`catalog`](_autosummary/scribed.catalog.html.md#scribed.catalog)                  | `ocracy.kit.ledger.Catalog` bound to scribed's data.                                                               |
 | [`credentials`](_autosummary/scribed.credentials.html.md#module-scribed.credentials)   | Credential resolution for remote transcription backends.                                                           |
+| [`diarize`](_autosummary/scribed.diarize.html.md#module-scribed.diarize)           | Who said what: diarize a recording locally, then put a speaker on every word.                                      |
 | [`make_backend`](_autosummary/scribed.make_backend.html.md#module-scribed.make_backend) | Abstraction tools for *building* transcription facades.                                                            |
 | [`readers`](_autosummary/scribed.readers.html.md#module-scribed.readers)           | Read a transcript back into a [`Transcript`](_autosummary/scribed.base.html.md#scribed.base.Transcript). |
 | [`registry`](_autosummary/scribed.registry.html.md#module-scribed.registry)         | Backend discovery, registration, and lazy loading.                                                                 |
@@ -2537,6 +2577,372 @@ Resolve a credential for a remote backend.
   found.
 
 
+# _autosummary/scribed.diarize.html.md
+
+# scribed.diarize
+
+Who said what: diarize a recording locally, then put a speaker on every word.
+
+Three steps, each one function, so any of them can be swapped:
+
+```default
+>>> import scribed
+>>> t = scribed.who_said_what("meeting.m4a", language="fr")
+>>> print(scribed.diarize.turns_markdown(t))
+- [00:00:01 - 00:00:09] **Speaker A**: Bonjour à tous ...
+```
+
+1. [`diarize()`](_autosummary/scribed.diarize.html.md#scribed.diarize.diarize) – *when* does each (anonymous) voice speak: a list of
+   [`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn) `(start, end, cluster)`. The default diarizer is pyannote’s
+   > speaker-diarization pipeline, run on this machine in an isolated environment that
+   > `ps.isolated` builds once under `~/.local/share/scribed/envs/` (so torch never
+   > enters your own environment). Any `(wav_path, **options) -> turns` callable can
+   > replace it (`diarizer=`).
+2. `identify` – *who* is each cluster: `(wav_path, turns) -> {cluster: {"label",
+   "confidence", ...}}` for the clusters it can name; the others are `Speaker A`,
+   `Speaker B`… in order of first appearance ([`letter_labels()`](_autosummary/scribed.diarize.html.md#scribed.diarize.letter_labels), also the
+   default). voxy’s `voiceprints.identifier` names enrolled voices.
+3. [`assign_speakers()`](_autosummary/scribed.diarize.html.md#scribed.diarize.assign_speakers) – give each transcribed word the label of the turn it
+   overlaps most and cut segments where the speaker changes.
+
+`labels=` names clusters for one transcript only (`{"Speaker B": "Ada"}`): no
+voice is stored anywhere for that.
+
+This module never imports voxy (voxy imports scribed). The default pipeline downloads
+three models from huggingface.co: pyannote/speaker-diarization-3.1 and
+pyannote/segmentation-3.0 (MIT, gated: accept their terms with the account of
+`$HF_TOKEN`) and pyannote/wespeaker-voxceleb-resnet34-LM (CC-BY-4.0: credit it if you
+redistribute it).
+
+### Module Attributes
+
+| [`DFLT_PYANNOTE_MODEL`](_autosummary/scribed.diarize.html.md#scribed.diarize.DFLT_PYANNOTE_MODEL)       | The pyannote pipeline the default diarizer runs.                                                                                                                                                                    |
+|----------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`PYANNOTE_ENVS`](_autosummary/scribed.diarize.html.md#scribed.diarize.PYANNOTE_ENVS)             | `(env name, requirements)`.                                                                                                                                                                                         |
+| [`DFLT_DIARIZE_THREADS`](_autosummary/scribed.diarize.html.md#scribed.diarize.DFLT_DIARIZE_THREADS)      | leaves the rest of the machine usable.                                                                                                                                                                              |
+| [`DFLT_EMBEDDING_BATCH_SIZE`](_autosummary/scribed.diarize.html.md#scribed.diarize.DFLT_EMBEDDING_BATCH_SIZE) | Chunks embedded per batch (pyannote 3.1's default, 1, takes hours for a meeting on CPU).                                                                                                                            |
+| [`DFLT_NEAREST_TURN_S`](_autosummary/scribed.diarize.html.md#scribed.diarize.DFLT_NEAREST_TURN_S)       | A word whose time touches no turn takes the nearest turn within this many seconds.                                                                                                                                  |
+| [`DFLT_MERGE_GAP_S`](_autosummary/scribed.diarize.html.md#scribed.diarize.DFLT_MERGE_GAP_S)          | Consecutive segments of one speaker separated by less than this merge into one turn.                                                                                                                                |
+| [`DFLT_ABSORB_WORDS`](_autosummary/scribed.diarize.html.md#scribed.diarize.DFLT_ABSORB_WORDS)         | Inside one transcribed segment, a piece of at most this many words and seconds between two pieces of one other speaker is a boundary wobble (word times and turns rarely agree to the word): it joins that speaker. |
+| [`CONTINUATION_PREFIXES`](_autosummary/scribed.diarize.html.md#scribed.diarize.CONTINUATION_PREFIXES)     | Word texts that continue the previous word (French elision `j` + `'ai`, `est` + `-ce`): never cut before them, never put a space before them.                                                                       |
+
+### Functions
+
+| [`apply_labels`](_autosummary/scribed.diarize.html.md#scribed.diarize.apply_labels)(identities, labels)                   | Per-transcript names over `identities`: `labels` keys are clusters or current labels.                                             |
+|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| [`as_turns`](_autosummary/scribed.diarize.html.md#scribed.diarize.as_turns)(rows)                                     | Turns from [`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn) s, `(start, end, cluster)` rows, dicts, or a who-said-what JSON. |
+| [`assign_speakers`](_autosummary/scribed.diarize.html.md#scribed.diarize.assign_speakers)(transcript, turns[, ...])          | `transcript` with a speaker on every word, cut into one segment per speaker turn.                                                 |
+| [`check_output_path`](_autosummary/scribed.diarize.html.md#scribed.diarize.check_output_path)(out)                             | `out` as a path for [`write_outputs()`](_autosummary/scribed.diarize.html.md#scribed.diarize.write_outputs), refused before any work if unusable.        |
+| [`close_diarizers`](_autosummary/scribed.diarize.html.md#scribed.diarize.close_diarizers)()                                  | Stop the diarization workers (free their memory).                                                                                 |
+| [`complete_identities`](_autosummary/scribed.diarize.html.md#scribed.diarize.complete_identities)(identities, turns)             | `identities` plus `Speaker A`, `B`.                                                                                               |
+| [`data_dir`](_autosummary/scribed.diarize.html.md#scribed.diarize.data_dir)()                                         | scribed's data folder (`$SCRIBED_DATA_DIR`, else `~/.local/share/scribed`).                                                       |
+| [`diarize`](_autosummary/scribed.diarize.html.md#scribed.diarize.diarize)(audio, \*[, diarizer, num_speakers, ...])  | When does each voice speak: anonymous [`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn) s of `audio`, locally.                |
+| [`first_appearance`](_autosummary/scribed.diarize.html.md#scribed.diarize.first_appearance)(turns)                            | Cluster ids in the order they first speak.                                                                                        |
+| [`jsonable`](_autosummary/scribed.diarize.html.md#scribed.diarize.jsonable)(x)                                        | `json.dumps(default=...)`: numpy scalars and arrays, paths, anything else as text.                                                |
+| [`letter_labels`](_autosummary/scribed.diarize.html.md#scribed.diarize.letter_labels)(_wav_path, turns)                    | `Speaker A`, `Speaker B`.                                                                                                         |
+| [`mono_16k_wav`](_autosummary/scribed.diarize.html.md#scribed.diarize.mono_16k_wav)(audio, \*[, sample_rate])             | A 16 kHz mono 16-bit WAV of `audio` (any input scribed reads): `audio` itself when it already is one, else a temporary copy.      |
+| [`pyannote_diarizer`](_autosummary/scribed.diarize.html.md#scribed.diarize.pyannote_diarizer)(\*[, model, requirements, ...])  | The default diarizer: pyannote in an isolated environment (built on first use).                                                   |
+| [`resolve_identify`](_autosummary/scribed.diarize.html.md#scribed.diarize.resolve_identify)(ref, \*\*factory_kwargs)          | An `identify` from a `"module:factory"` reference (called with `factory_kwargs`).                                                 |
+| [`speaking_time`](_autosummary/scribed.diarize.html.md#scribed.diarize.speaking_time)(turns)                               | Seconds each cluster speaks.                                                                                                      |
+| [`turns_json`](_autosummary/scribed.diarize.html.md#scribed.diarize.turns_json)(transcript, \*[, words])                | A dict for `json.dumps(..., default=jsonable)`: identities, turns, one row per turn.                                              |
+| [`turns_markdown`](_autosummary/scribed.diarize.html.md#scribed.diarize.turns_markdown)(transcript, \*[, confidence])       | One line per speaker turn: `- [start - end] **Label** (confidence): text`.                                                        |
+| [`who_said_what`](_autosummary/scribed.diarize.html.md#scribed.diarize.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript of `audio`, made on this machine.                                                                   |
+| [`write_outputs`](_autosummary/scribed.diarize.html.md#scribed.diarize.write_outputs)(transcript, out)                     | Write `out` (JSON, [`turns_json()`](_autosummary/scribed.diarize.html.md#scribed.diarize.turns_json)) and the Markdown beside it (`.md`).             |
+
+### Classes
+
+| [`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)(start, end, cluster)   | One stretch of one (anonymous) voice: seconds, and the diarizer's cluster id.   |
+|------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+
+### scribed.diarize.CONTINUATION_PREFIXES *= ("'", '’', '-')*
+
+Word texts that continue the previous word (French elision `j` + `'ai`,
+`est` + `-ce`): never cut before them, never put a space before them.
+
+### scribed.diarize.DFLT_ABSORB_WORDS *= 2*
+
+Inside one transcribed segment, a piece of at most this many words and seconds
+between two pieces of one other speaker is a boundary wobble (word times and turns
+rarely agree to the word): it joins that speaker. `absorb_words=0` keeps every piece.
+
+### scribed.diarize.DFLT_DIARIZE_THREADS *= 4*
+
+leaves the rest of the machine usable.
+
+* **Type:**
+  Torch threads of the diarization worker
+
+### scribed.diarize.DFLT_EMBEDDING_BATCH_SIZE *= 32*
+
+Chunks embedded per batch (pyannote 3.1’s default, 1, takes hours for a meeting on CPU).
+
+### scribed.diarize.DFLT_MERGE_GAP_S *= 1.5*
+
+Consecutive segments of one speaker separated by less than this merge into one turn.
+
+### scribed.diarize.DFLT_NEAREST_TURN_S *= 1.0*
+
+A word whose time touches no turn takes the nearest turn within this many seconds.
+
+### scribed.diarize.DFLT_PYANNOTE_MODEL *= 'pyannote/speaker-diarization-3.1'*
+
+The pyannote pipeline the default diarizer runs.
+
+### scribed.diarize.PYANNOTE_ENVS *= {'pyannote/speaker-diarization-3.1': ('pyannote', ('pyannote.audio==3.3.2', 'torch==2.5.1', 'torchaudio==2.5.1', 'numpy<2', 'soundfile', 'huggingface_hub<1.0')), 'pyannote/speaker-diarization-community-1': ('pyannote4', ('pyannote.audio>=4.0,<5', 'soundfile'))}*
+
+`(env name,
+requirements)`. A pipeline not listed here needs `requirements=`.
+
+* **Type:**
+  What the isolated environment of a pipeline holds, by pipeline
+
+### *class* scribed.diarize.Turn(start, end, cluster)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One stretch of one (anonymous) voice: seconds, and the diarizer’s cluster id.
+
+### scribed.diarize.apply_labels(identities, labels)
+
+Per-transcript names over `identities`: `labels` keys are clusters or current labels.
+
+A value is a name (the owner’s word: confidence 1.0) or `{"label", "confidence",
+...}` (a guess from context, with how sure it is). Nothing is stored anywhere. A
+key that names no cluster raises, rather than silently labelling nobody.
+
+```pycon
+>>> ids = {"S0": {"label": "Speaker A", "confidence": None}}
+>>> apply_labels(ids, {"Speaker A": "Ada"})["S0"]
+{'label': 'Ada', 'confidence': 1.0, 'given': True}
+>>> apply_labels(ids, {"S0": {"label": "Ada", "confidence": 0.6}})["S0"]
+{'label': 'Ada', 'confidence': 0.6, 'given': True}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### scribed.diarize.as_turns(rows)
+
+Turns from [`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn) s, `(start, end, cluster)` rows, dicts, or a who-said-what JSON.
+
+```pycon
+>>> as_turns([(0, 1.5, "S0"), {"start": 2, "end": 3, "cluster": "S1"}])
+[Turn(start=0.0, end=1.5, cluster='S0'), Turn(start=2.0, end=3.0, cluster='S1')]
+>>> as_turns({"turns": [[0, 1, "S0"]], "identities": {}})
+[Turn(start=0.0, end=1.0, cluster='S0')]
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]
+
+### scribed.diarize.assign_speakers(transcript, turns, identities=None, `*`, nearest_s=1.0, merge_gap_s=1.5, absorb_words=2, absorb_s=0.6)
+
+`transcript` with a speaker on every word, cut into one segment per speaker turn.
+
+Each timed word takes the cluster of the turn it overlaps most, or the nearest one
+within `nearest_s` (a segment without word times is judged whole; an untimed word
+and a word continuing the previous one, `'ai` after `j`, go with the word before
+it). A word in no turn joins the piece before it (else the one after). Inside one
+segment, a piece of at most `absorb_words` words lasting at most `absorb_s`
+between two pieces of one other cluster joins them (a whole short segment, a real
+“Yes.” even at the start of a segment, is never absorbed). Segments are cut where the cluster changes, and
+consecutive pieces of one cluster closer than `merge_gap_s` merge (None: no
+merging). `identities` (`{cluster: {"label", "confidence", ...}}`) names the
+clusters, completed by [`complete_identities()`](_autosummary/scribed.diarize.html.md#scribed.diarize.complete_identities); each segment’s `meta` keeps
+its `cluster` and the identity’s other fields (`speaker_confidence`, `person`…).
+
+```pycon
+>>> w = lambda t, s, e: Word(t, TimeSpan.from_seconds(s, e))
+>>> seg = Segment("hi there yes", TimeSpan.from_seconds(0, 3),
+...               words=(w("hi", 0, .5), w("there", .6, 1.2), w("yes", 2, 2.5)))
+>>> t = assign_speakers(Transcript.from_segments([seg]),
+...                     [(0, 1.3, "S0"), (1.8, 3, "S1")])
+>>> [(s.speaker, s.text) for s in t]
+[('Speaker A', 'hi there'), ('Speaker B', 'yes')]
+```
+
+* **Return type:**
+  [`Transcript`](_autosummary/scribed.base.html.md#scribed.base.Transcript)
+
+### scribed.diarize.check_output_path(out)
+
+`out` as a path for [`write_outputs()`](_autosummary/scribed.diarize.html.md#scribed.diarize.write_outputs), refused before any work if unusable.
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+
+### scribed.diarize.close_diarizers()
+
+Stop the diarization workers (free their memory).
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### scribed.diarize.complete_identities(identities, turns)
+
+`identities` plus `Speaker A`, `B`… for the clusters it does not label.
+
+An identity without a `label` (extra facts about a voice it could not name) keeps
+its fields under the letter.
+
+```pycon
+>>> complete_identities({"S1": {"label": "Ada", "confidence": 0.9}, "S2": {"seconds": 4}},
+...                     [Turn(0, 1, "S0"), Turn(1, 2, "S1"), Turn(2, 3, "S2")])
+{'S1': {'label': 'Ada', 'confidence': 0.9}, 'S2': {'seconds': 4, 'label': 'Speaker B', 'confidence': None}, 'S0': {'label': 'Speaker A', 'confidence': None}}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### scribed.diarize.data_dir()
+
+scribed’s data folder (`$SCRIBED_DATA_DIR`, else `~/.local/share/scribed`).
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+
+### scribed.diarize.diarize(audio, `*`, diarizer=None, num_speakers=None, min_speakers=None, max_speakers=None, sample_rate=None)
+
+When does each voice speak: anonymous [`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn) s of `audio`, locally.
+
+* **Parameters:**
+  * **audio** – A path, URL, bytes or waveform (anything scribed transcribes).
+  * **diarizer** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]]]) – `(wav_path, **options) -> turns` (default: [`pyannote_diarizer()`](_autosummary/scribed.diarize.html.md#scribed.diarize.pyannote_diarizer)).
+  * **num_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Hints, when you know them.
+  * **min_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Hints, when you know them.
+  * **max_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Hints, when you know them.
+  * **sample_rate** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The sample rate of a numpy `audio`.
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]
+
+### scribed.diarize.first_appearance(turns)
+
+Cluster ids in the order they first speak.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### scribed.diarize.jsonable(x)
+
+`json.dumps(default=...)`: numpy scalars and arrays, paths, anything else as text.
+
+### scribed.diarize.letter_labels(\_wav_path, turns)
+
+`Speaker A`, `Speaker B`… by first appearance (the default `identify`).
+
+```pycon
+>>> letter_labels(None, [Turn(0, 1, "S1"), Turn(1, 2, "S0"), Turn(2, 3, "S1")])
+{'S1': {'label': 'Speaker A', 'confidence': None}, 'S0': {'label': 'Speaker B', 'confidence': None}}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### scribed.diarize.mono_16k_wav(audio, `*`, sample_rate=None)
+
+A 16 kHz mono 16-bit WAV of `audio` (any input scribed reads): `audio`
+itself when it already is one, else a temporary copy.
+
+`sample_rate` is the rate of a numpy `audio` (required for one: guessing it
+would shift every time).
+
+* **Return type:**
+  [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### scribed.diarize.pyannote_diarizer(`*`, model='pyannote/speaker-diarization-3.1', requirements=None, device=None, threads=4, embedding_batch_size=32, segmentation_batch_size=32, env_dir=None)
+
+The default diarizer: pyannote in an isolated environment (built on first use).
+
+`model` is a pyannote pipeline; the ones in [`PYANNOTE_ENVS`](_autosummary/scribed.diarize.html.md#scribed.diarize.PYANNOTE_ENVS) (3.1, and
+community-1 with pyannote 4) know their environment, any other needs
+`requirements=`. `device` None takes the fastest one there is (`cuda`, then
+`mps`: about five times faster than `cpu` on Apple Silicon). Returns
+`(wav_path, *, num_speakers=None, min_speakers=None, max_speakers=None) ->
+list[Turn]`. The worker process stays up between calls (the model loads once);
+[`close_diarizers()`](_autosummary/scribed.diarize.html.md#scribed.diarize.close_diarizers) stops it.
+
+* **Return type:**
+  [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]]
+
+### scribed.diarize.resolve_identify(ref, \*\*factory_kwargs)
+
+An `identify` from a `"module:factory"` reference (called with `factory_kwargs`).
+
+Lets a command line name an identifier that lives in another package without this
+one importing it: `"voxy.voiceprints:identifier"`. A callable is returned as is.
+
+```pycon
+>>> resolve_identify("scribed.diarize:complete_identities.__call__") is not None
+Traceback (most recent call last):
+  ...
+TypeError: complete_identities() missing 2 required positional arguments: 'identities' and 'turns'
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]], [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]]
+
+### scribed.diarize.speaking_time(turns)
+
+Seconds each cluster speaks.
+
+```pycon
+>>> speaking_time([Turn(0, 2, "a"), Turn(3, 4, "b"), Turn(5, 6, "a")])
+{'a': 3.0, 'b': 1.0}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### scribed.diarize.turns_json(transcript, `*`, words=False)
+
+A dict for `json.dumps(..., default=jsonable)`: identities, turns, one row per turn.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### scribed.diarize.turns_markdown(transcript, `*`, confidence=True)
+
+One line per speaker turn: `- [start - end] **Label** (confidence): text`.
+
+```pycon
+>>> seg = Segment("Hi.", TimeSpan.from_seconds(1, 2), speaker="Ada",
+...               meta={"speaker_confidence": 0.81})
+>>> turns_markdown(Transcript.from_segments([seg]))
+'- [00:00:01 - 00:00:02] **Ada** (0.81): Hi.'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### scribed.diarize.who_said_what(audio, `*`, transcript=None, turns=None, diarizer=None, identify=None, labels=None, num_speakers=None, min_speakers=None, max_speakers=None, sample_rate=None, assign_options=None, \*\*transcribe_options)
+
+A speaker-labelled transcript of `audio`, made on this machine.
+
+* **Parameters:**
+  * **audio** – The recording (path, URL, bytes, waveform).
+  * **transcript** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`Transcript`](_autosummary/scribed.base.html.md#scribed.base.Transcript), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – An existing transcript of it (a `Transcript` or a file
+    `Transcript.parse()` reads, ideally with word times); default: transcribe
+    with `scribed.transcribe(audio, word_timestamps=True, **transcribe_options)`.
+  * **turns** – Existing diarization turns, or a who-said-what JSON (skip [`diarize()`](_autosummary/scribed.diarize.html.md#scribed.diarize.diarize)).
+  * **diarizer** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]]]) – See [`diarize()`](_autosummary/scribed.diarize.html.md#scribed.diarize.diarize).
+  * **identify** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]], [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]]) – `(wav_path, turns) -> {cluster: {"label", "confidence", ...}}` for
+    the clusters it names (the rest get letters); voxy’s
+    `voiceprints.identifier()` matches enrolled voice prints.
+  * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]]) – Names for this transcript only, by cluster or label
+    (`{"Speaker B": "Ada"}`, or `{"S1": {"label": "Ada", "confidence": 0.6}}`).
+  * **sample_rate** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The sample rate of a numpy `audio`.
+  * **assign_options** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – Keyword arguments of [`assign_speakers()`](_autosummary/scribed.diarize.html.md#scribed.diarize.assign_speakers).
+* **Return type:**
+  [`Transcript`](_autosummary/scribed.base.html.md#scribed.base.Transcript)
+
+### scribed.diarize.write_outputs(transcript, out)
+
+Write `out` (JSON, [`turns_json()`](_autosummary/scribed.diarize.html.md#scribed.diarize.turns_json)) and the Markdown beside it (`.md`).
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
+
+
 # _autosummary/scribed.make_backend.html.md
 
 # scribed.make_backend
@@ -3322,17 +3728,19 @@ turns their signatures into subcommands and options. Run `scribed <command>
 
 ### Functions
 
-| [`transcribe`](_autosummary/scribed.tools.html.md#scribed.tools.transcribe)(audio, \*[, backend, language, ...])   | Transcribe an audio file/URL and print the result.                                  |
-|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`backends`](_autosummary/scribed.tools.html.md#scribed.tools.backends)(\*[, capability])                        | List the backends scribed can run right now (optionally by capability).             |
-| [`info`](_autosummary/scribed.tools.html.md#scribed.tools.info)(backend_id)                                  | Print a backend's full ledger record as JSON.                                       |
-| [`find`](_autosummary/scribed.tools.html.md#scribed.tools.find)(\*[, local, remote, free, implemented, ...]) | Filter the ledger and print matching backends (id, where, pricing, best-for).       |
-| [`scaffold`](_autosummary/scribed.tools.html.md#scribed.tools.scaffold)(backend_id, \*[, dest])                  | Generate a new backend package from its ledger entry.                               |
-| [`validate`](_autosummary/scribed.tools.html.md#scribed.tools.validate)(backend_id)                              | Smoke-test a backend adapter end to end and print the report.                       |
-| [`requirements`](_autosummary/scribed.tools.html.md#scribed.tools.requirements)(backend_id, \*[, gpu])               | Show what a backend needs to run (pip, system deps, GPU, weights, creds).           |
-| [`doctor`](_autosummary/scribed.tools.html.md#scribed.tools.doctor)()                                          | Report which backends are usable now, and how to install the rest.                  |
-| [`install`](_autosummary/scribed.tools.html.md#scribed.tools.install)(backend_id, \*[, gpu, yes])               | Plan (default) or run (`--yes`) the pip install for a backend.                      |
-| [`status`](_autosummary/scribed.tools.html.md#scribed.tools.status)(\*[, level, run_tests, names])             | Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested). |
+| [`transcribe`](_autosummary/scribed.tools.html.md#scribed.tools.transcribe)(audio, \*[, backend, language, ...])    | Transcribe an audio file/URL and print the result.                                  |
+|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`backends`](_autosummary/scribed.tools.html.md#scribed.tools.backends)(\*[, capability])                         | List the backends scribed can run right now (optionally by capability).             |
+| [`info`](_autosummary/scribed.tools.html.md#scribed.tools.info)(backend_id)                                   | Print a backend's full ledger record as JSON.                                       |
+| [`find`](_autosummary/scribed.tools.html.md#scribed.tools.find)(\*[, local, remote, free, implemented, ...])  | Filter the ledger and print matching backends (id, where, pricing, best-for).       |
+| [`scaffold`](_autosummary/scribed.tools.html.md#scribed.tools.scaffold)(backend_id, \*[, dest])                   | Generate a new backend package from its ledger entry.                               |
+| [`validate`](_autosummary/scribed.tools.html.md#scribed.tools.validate)(backend_id)                               | Smoke-test a backend adapter end to end and print the report.                       |
+| [`requirements`](_autosummary/scribed.tools.html.md#scribed.tools.requirements)(backend_id, \*[, gpu])                | Show what a backend needs to run (pip, system deps, GPU, weights, creds).           |
+| [`doctor`](_autosummary/scribed.tools.html.md#scribed.tools.doctor)()                                           | Report which backends are usable now, and how to install the rest.                  |
+| [`install`](_autosummary/scribed.tools.html.md#scribed.tools.install)(backend_id, \*[, gpu, yes])                | Plan (default) or run (`--yes`) the pip install for a backend.                      |
+| [`status`](_autosummary/scribed.tools.html.md#scribed.tools.status)(\*[, level, run_tests, names])              | Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested). |
+| [`diarize`](_autosummary/scribed.tools.html.md#scribed.tools.diarize)(audio, \*[, num_speakers, ...])            | Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.           |
+| [`who_said_what`](_autosummary/scribed.tools.html.md#scribed.tools.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript: diarize locally, then a speaker on every turn.       |
 
 ### scribed.tools.backends(`*`, capability=None)
 
@@ -3340,6 +3748,22 @@ List the backends scribed can run right now (optionally by capability).
 
 * **Parameters:**
   **capability** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Filter to a capability, e.g. `diarize`, `stream`, `translate`.
+
+### scribed.tools.diarize(audio, `*`, num_speakers=None, min_speakers=None, max_speakers=None, model=None, device=None)
+
+Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.
+
+Runs pyannote in an isolated environment that scribed builds once (needs
+`$HF_TOKEN` with the pyannote model terms accepted, the first time).
+
+* **Parameters:**
+  * **audio** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path or http(s) URL to the audio.
+  * **num_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The number of voices, when known.
+  * **min_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At least this many voices.
+  * **max_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At most this many voices.
+  * **model** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – The pyannote pipeline (default `pyannote/speaker-diarization-3.1`).
+  * **device** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – `cpu`, `mps` or `cuda` (default: the fastest available; `cuda`
+    on Linux only).
 
 ### scribed.tools.doctor()
 
@@ -3426,6 +3850,32 @@ Smoke-test a backend adapter end to end and print the report.
 
 * **Parameters:**
   **backend_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The backend id to validate (e.g. `faster-whisper`).
+
+### scribed.tools.who_said_what(audio, `*`, transcript=None, turns=None, labels=None, identify=None, language=None, backend=None, num_speakers=None, min_speakers=None, max_speakers=None, output='md', out=None)
+
+A speaker-labelled transcript: diarize locally, then a speaker on every turn.
+
+Speakers are named `Speaker A`, `Speaker B`… unless `--identify` names
+voices (voxy’s `who-said-what` passes its voice-print matcher) or `--labels`
+names them for this transcript only.
+
+* **Parameters:**
+  * **audio** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path or http(s) URL to the audio.
+  * **transcript** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – An existing transcript file of it (JSON with word times is best);
+    default: transcribe it with word timestamps.
+  * **turns** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – A diarization JSON from `scribed diarize`, or a who-said-what JSON
+    (skip diarizing again).
+  * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Names for this transcript: `"Speaker A=Ada,Speaker B=Carl@0.6"` (keys
+    are labels or cluster ids; `@` a confidence, for a guess from context).
+  * **identify** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – A `module:factory` making the identifier, e.g.
+    `voxy.voiceprints:identifier` (a callable, from Python).
+  * **language** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Language hint for transcription.
+  * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Transcription backend (when no transcript is given).
+  * **num_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The number of voices, when known.
+  * **min_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At least this many voices.
+  * **max_speakers** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – At most this many voices.
+  * **output** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `md` (one line per turn) or `json`.
+  * **out** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write the JSON here and the Markdown beside it (`.md`); returns the paths.
 
 
 # _autosummary/scribed.translation.html.md
@@ -3684,18 +4134,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-14 19:04 UTC** from commit 2e7364f on branch main, for **scribed 0.0.24** (from pyproject.toml).
+This documentation was built on **2026-12-18 19:47 UTC** from commit 131e8eb on branch main, for **scribed 0.0.25** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.24) is behind the latest release on PyPI (0.0.25): `pip install scribed` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2e7364f4b95432385ae301d58513cd9510412387 |
+| Commit              | 131e8eb61a4a098f4a9b1e5a805bc4088121ebb5 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -3706,9 +4154,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 49367654063                                                                   |
+| Run          | 50374829649                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2e7364f4b95432385ae301d58513cd9510412387 (in the history of the built commit) |
+| Event commit | 131e8eb61a4a098f4a9b1e5a805bc4088121ebb5 (in the history of the built commit) |
 
 ## Tools
 
@@ -3733,13 +4181,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.25, newer than the documented version (0.0.24).
+Latest release: 0.0.25, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 2e7364f4b95432385ae301d58513cd9510412387
+git checkout 131e8eb61a4a098f4a9b1e5a805bc4088121ebb5
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

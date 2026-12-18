@@ -87,6 +87,7 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.base.html">scribed.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.catalog.html">scribed.catalog</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.credentials.html">scribed.credentials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.diarize.html">scribed.diarize</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.make_backend.html">scribed.make_backend</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.readers.html">scribed.readers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/scribed.registry.html">scribed.registry</a></li>
@@ -317,6 +318,21 @@ by you (handy on a small server, or for a recording over the upload limit):</p>
 <p>Any other backend downloads the address first. The address is handed to the third party,
 so for one it cannot reach (a private network) pass <code class="docutils literal notranslate"><span class="pre">remote_fetch=False</span></code> to download it here.</p>
 </section>
+<section id="who-said-what-local-diarization">
+<h2>Who said what: local diarization<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#who-said-what-local-diarization" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#who-said-what-local-diarization'">¶</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">import</span><span class="w"> </span><span class="nn">scribed</span>
+</span><span id="line-2">
+</span><span id="line-3"><span class="n">t</span> <span class="o">=</span> <span class="n">scribed</span><span class="o">.</span><span class="n">who_said_what</span><span class="p">(</span><span class="s2">"meeting.m4a"</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="s2">"fr"</span><span class="p">)</span>   <span class="c1"># diarize + transcribe, all local</span>
+</span><span id="line-4"><span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
+</span><span id="line-5">    <span class="nb">print</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">seg</span><span class="o">.</span><span class="n">speaker</span><span class="p">,</span> <span class="n">seg</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>                <span class="c1"># Speaker A, Speaker B, ...</span>
+</span><span id="line-6"><span class="nb">print</span><span class="p">(</span><span class="n">scribed</span><span class="o">.</span><span class="n">diarize</span><span class="o">.</span><span class="n">turns_markdown</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>                   <span class="c1"># one line per turn</span>
+</span><span id="line-7"><span class="n">t</span> <span class="o">=</span> <span class="n">scribed</span><span class="o">.</span><span class="n">who_said_what</span><span class="p">(</span><span class="s2">"meeting.m4a"</span><span class="p">,</span> <span class="n">transcript</span><span class="o">=</span><span class="s2">"meeting.json"</span><span class="p">,</span>  <span class="c1"># reuse a transcript</span>
+</span><span id="line-8">                          <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"Speaker B"</span><span class="p">:</span> <span class="s2">"Ada"</span><span class="p">})</span>       <span class="c1"># names for this transcript only</span>
+</span></code></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">scribed.diarize.diarize(audio)</span></code> returns the turns alone. The default diarizer is pyannote’s <code class="docutils literal notranslate"><span class="pre">speaker-diarization-3.1</span></code>, run on your machine in an isolated environment scribed builds once under <code class="docutils literal notranslate"><span class="pre">~/.local/share/scribed/envs/</span></code> (needs <code class="docutils literal notranslate"><span class="pre">uv</span></code>, and <code class="docutils literal notranslate"><span class="pre">$HF_TOKEN</span></code> from an account that accepted the terms of the gated models, the first time), so torch never enters your own environment; <code class="docutils literal notranslate"><span class="pre">pyannote_diarizer(model="pyannote/speaker-diarization-community-1")</span></code> runs pyannote 4 in an environment of its own. Three seams: <code class="docutils literal notranslate"><span class="pre">diarizer=</span></code> (any <code class="docutils literal notranslate"><span class="pre">(wav_path,</span> <span class="pre">**hints)</span> <span class="pre">-&gt;</span> <span class="pre">turns</span></code>), <code class="docutils literal notranslate"><span class="pre">identify=</span></code> (names the clusters it can, the rest are lettered; voxy’s <code class="docutils literal notranslate"><span class="pre">voiceprints.identifier()</span></code> matches enrolled voice prints), and <code class="docutils literal notranslate"><span class="pre">labels=</span></code>. CLI: <code class="docutils literal notranslate"><span class="pre">scribed</span> <span class="pre">diarize</span> <span class="pre">meeting.m4a</span></code>, <code class="docutils literal notranslate"><span class="pre">scribed</span> <span class="pre">who-said-what</span> <span class="pre">meeting.m4a</span> <span class="pre">--transcript</span> <span class="pre">meeting.json</span> <span class="pre">--out</span> <span class="pre">meeting.speakers.json</span></code> (writes the JSON and a Markdown beside it; <code class="docutils literal notranslate"><span class="pre">--identify</span> <span class="pre">voxy.voiceprints:identifier</span></code> names enrolled voices).</p>
+<p>Models it downloads from huggingface.co: pyannote/speaker-diarization-3.1 and pyannote/segmentation-3.0 (MIT, gated: accept their terms) and pyannote/wespeaker-voxceleb-resnet34-LM (CC-BY-4.0: credit it if you redistribute it).</p>
+</section>
 <section id="three-tiers-of-access">
 <h2>Three tiers of access<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#three-tiers-of-access" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#three-tiers-of-access'">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="n">scribed</span><span class="o">.</span><span class="n">transcribe</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span>  <span class="c1"># 1. facade, default backend</span>
@@ -379,7 +395,7 @@ per-engine via each backend’s <code class="docutils literal notranslate"><span
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-14 19:04 UTC from <a href="https://github.com/thorwhalen/scribed/commit/2e7364f4b95432385ae301d58513cd9510412387">2e7364f</a> (main) · scribed 0.0.24 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-18 19:47 UTC from <a href="https://github.com/thorwhalen/scribed/commit/131e8eb61a4a098f4a9b1e5a805bc4088121ebb5">131e8eb</a> (main) · scribed 0.0.25 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -391,6 +407,7 @@ per-engine via each backend’s <code class="docutils literal notranslate"><span
 <li><a :data-current="activeSection === '#the-ledger-choose-with-eyes-open'" class="reference internal" href="#the-ledger-choose-with-eyes-open">The ledger — choose with eyes open</a></li>
 <li><a :data-current="activeSection === '#the-result-model'" class="reference internal" href="#the-result-model">The result model</a></li>
 <li><a :data-current="activeSection === '#transcribe-from-an-address-and-find-who-can-do-what'" class="reference internal" href="#transcribe-from-an-address-and-find-who-can-do-what">Transcribe from an address, and find who can do what</a></li>
+<li><a :data-current="activeSection === '#who-said-what-local-diarization'" class="reference internal" href="#who-said-what-local-diarization">Who said what: local diarization</a></li>
 <li><a :data-current="activeSection === '#three-tiers-of-access'" class="reference internal" href="#three-tiers-of-access">Three tiers of access</a></li>
 <li><a :data-current="activeSection === '#cli'" class="reference internal" href="#cli">CLI</a></li>
 <li><a :data-current="activeSection === '#add-a-backend'" class="reference internal" href="#add-a-backend">Add a backend</a></li>
@@ -409,7 +426,7 @@ per-engine via each backend’s <code class="docutils literal notranslate"><span
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=f91d8841"></script>
+<script src="_static/documentation_options.js?v=5d650c58"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

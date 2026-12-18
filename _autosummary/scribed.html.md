@@ -55,30 +55,31 @@ scribed.services.deepgram.adapter                      # raw engine adapter
 
 ### Functions
 
-| [`read_transcript`](#scribed.read_transcript)(source, \*[, fmt])                 | Read `source` (a path to a transcript file, or the transcript text itself).                                     |
-|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| [`transcribe`](#scribed.transcribe)(audio, \*[, backend])                   | Transcribe audio with any backend, returning a normalized result.                                               |
-| [`transcribe_text`](#scribed.transcribe_text)(audio, \*[, backend])              | Like [`transcribe()`](#scribed.transcribe) but returns just the transcript text string. |
-| [`find`](#scribed.find)(\*\*criteria)                                 | Filter the ledger; shorthand for `scribed.catalog.Catalog.filter()`.                                            |
-| [`list_backends`](#scribed.list_backends)([capability, model])                 | Sorted ids of implemented backends, optionally filtered by capability.                                          |
-| [`register_backend`](#scribed.register_backend)(backend_id, config[, adapter])    | Register a backend at runtime (for third-party plugins).                                                        |
-| [`get_default_backend`](#scribed.get_default_backend)([capability, ...])             | Pick a sensible default backend id for a capability.                                                            |
-| [`get_config`](#scribed.get_config)(backend_id)                             | A backend's `BACKEND_CONFIG` without loading its adapter.                                                       |
-| [`make_segment`](#scribed.make_segment)(text, \*[, start, end, ...])          | Build a normalized [`Segment`](scribed.base.html.md#scribed.base.Segment).               |
-| [`make_word`](#scribed.make_word)(text, \*[, start, end, confidence, ...]) | Build a normalized [`Word`](scribed.base.html.md#scribed.base.Word).                     |
-| [`scaffold_backend`](#scribed.scaffold_backend)(backend_id, \*[, dest, ...])      | Create a new `scribed/backends/<id>/` package from the template.                                                |
-| [`validate_adapter`](#scribed.validate_adapter)(backend_id, \*[, audio, ...])     | Smoke-test a backend adapter end to end, returning a report dict.                                               |
-| [`requirements`](#scribed.requirements)(backend_id, \*[, gpu])                | Return structured install [`Requirements`](#scribed.Requirements) for `backend_id`.       |
-| [`check`](#scribed.check)(backend_id)                                  | Is `backend_id` importable / usable right now? (no install, no network).                                        |
-| [`doctor`](#scribed.doctor)()                                           | Report which implemented backends are usable now and what the rest need.                                        |
-| [`install`](#scribed.install)(backend_id, \*[, yes, gpu, verify, ...])   | Plan (and optionally run) the pip install for a backend.                                                        |
-| [`available_backends`](#scribed.available_backends)()                               | Implemented backends whose dependency is importable right now.                                                  |
-| [`backend_ids`](#scribed.backend_ids)([level, info, test_audio])             | Sorted backend ids at a readiness `level` (one of `LEVELS`).                                                    |
-| [`backend_info`](#scribed.backend_info)([ids, run_tests, test_audio])         | Per-backend status: every ledger field plus `implemented`/`set_up`/`tested`.                                    |
-| [`status_table`](#scribed.status_table)([ids, info, columns, ...])            | Render an aligned Markdown table of backend status (also plain-text readable).                                  |
-| [`names_with_sites`](#scribed.names_with_sites)(ids, \*[, info])                  | `"Name (website), Name2 (website2), ..."` for `ids` (name, not id).                                             |
-| [`is_set_up`](#scribed.is_set_up)(backend_id)                              | Ready to run here & now.                                                                                        |
-| [`is_tested`](#scribed.is_tested)(backend_id, \*[, audio])                 | Actually run transcription on `audio` (a generated tone if None); True iff it worked.                           |
+| [`who_said_what`](#scribed.who_said_what)(audio, \*[, transcript, turns, ...])   | A speaker-labelled transcript of `audio`, made on this machine.                                                 |
+|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| [`read_transcript`](#scribed.read_transcript)(source, \*[, fmt])                   | Read `source` (a path to a transcript file, or the transcript text itself).                                     |
+| [`transcribe`](#scribed.transcribe)(audio, \*[, backend])                     | Transcribe audio with any backend, returning a normalized result.                                               |
+| [`transcribe_text`](#scribed.transcribe_text)(audio, \*[, backend])                | Like [`transcribe()`](#scribed.transcribe) but returns just the transcript text string. |
+| [`find`](#scribed.find)(\*\*criteria)                                   | Filter the ledger; shorthand for `scribed.catalog.Catalog.filter()`.                                            |
+| [`list_backends`](#scribed.list_backends)([capability, model])                   | Sorted ids of implemented backends, optionally filtered by capability.                                          |
+| [`register_backend`](#scribed.register_backend)(backend_id, config[, adapter])      | Register a backend at runtime (for third-party plugins).                                                        |
+| [`get_default_backend`](#scribed.get_default_backend)([capability, ...])               | Pick a sensible default backend id for a capability.                                                            |
+| [`get_config`](#scribed.get_config)(backend_id)                               | A backend's `BACKEND_CONFIG` without loading its adapter.                                                       |
+| [`make_segment`](#scribed.make_segment)(text, \*[, start, end, ...])            | Build a normalized [`Segment`](scribed.base.html.md#scribed.base.Segment).               |
+| [`make_word`](#scribed.make_word)(text, \*[, start, end, confidence, ...])   | Build a normalized [`Word`](scribed.base.html.md#scribed.base.Word).                     |
+| [`scaffold_backend`](#scribed.scaffold_backend)(backend_id, \*[, dest, ...])        | Create a new `scribed/backends/<id>/` package from the template.                                                |
+| [`validate_adapter`](#scribed.validate_adapter)(backend_id, \*[, audio, ...])       | Smoke-test a backend adapter end to end, returning a report dict.                                               |
+| [`requirements`](#scribed.requirements)(backend_id, \*[, gpu])                  | Return structured install [`Requirements`](#scribed.Requirements) for `backend_id`.       |
+| [`check`](#scribed.check)(backend_id)                                    | Is `backend_id` importable / usable right now? (no install, no network).                                        |
+| [`doctor`](#scribed.doctor)()                                             | Report which implemented backends are usable now and what the rest need.                                        |
+| [`install`](#scribed.install)(backend_id, \*[, yes, gpu, verify, ...])     | Plan (and optionally run) the pip install for a backend.                                                        |
+| [`available_backends`](#scribed.available_backends)()                                 | Implemented backends whose dependency is importable right now.                                                  |
+| [`backend_ids`](#scribed.backend_ids)([level, info, test_audio])               | Sorted backend ids at a readiness `level` (one of `LEVELS`).                                                    |
+| [`backend_info`](#scribed.backend_info)([ids, run_tests, test_audio])           | Per-backend status: every ledger field plus `implemented`/`set_up`/`tested`.                                    |
+| [`status_table`](#scribed.status_table)([ids, info, columns, ...])              | Render an aligned Markdown table of backend status (also plain-text readable).                                  |
+| [`names_with_sites`](#scribed.names_with_sites)(ids, \*[, info])                    | `"Name (website), Name2 (website2), ..."` for `ids` (name, not id).                                             |
+| [`is_set_up`](#scribed.is_set_up)(backend_id)                                | Ready to run here & now.                                                                                        |
+| [`is_tested`](#scribed.is_tested)(backend_id, \*[, audio])                   | Actually run transcription on `audio` (a generated tone if None); True iff it worked.                           |
 
 ### Classes
 
@@ -875,6 +876,27 @@ With `expect_text`, `ok` additionally requires the substring to appear.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### scribed.who_said_what(audio, `*`, transcript=None, turns=None, diarizer=None, identify=None, labels=None, num_speakers=None, min_speakers=None, max_speakers=None, sample_rate=None, assign_options=None, \*\*transcribe_options)
+
+A speaker-labelled transcript of `audio`, made on this machine.
+
+* **Parameters:**
+  * **audio** – The recording (path, URL, bytes, waveform).
+  * **transcript** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`Transcript`](scribed.base.html.md#scribed.base.Transcript), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – An existing transcript of it (a [`Transcript`](#scribed.Transcript) or a file
+    [`Transcript.parse()`](#scribed.Transcript.parse) reads, ideally with word times); default: transcribe
+    with `scribed.transcribe(audio, word_timestamps=True, **transcribe_options)`.
+  * **turns** – Existing diarization turns, or a who-said-what JSON (skip [`diarize()`](scribed.diarize.html.md#module-scribed.diarize)).
+  * **diarizer** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](scribed.diarize.html.md#scribed.diarize.Turn)]]]) – See [`diarize()`](scribed.diarize.html.md#module-scribed.diarize).
+  * **identify** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](scribed.diarize.html.md#scribed.diarize.Turn)]], [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]]) – `(wav_path, turns) -> {cluster: {"label", "confidence", ...}}` for
+    the clusters it names (the rest get letters); voxy’s
+    `voiceprints.identifier()` matches enrolled voice prints.
+  * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]]) – Names for this transcript only, by cluster or label
+    (`{"Speaker B": "Ada"}`, or `{"S1": {"label": "Ada", "confidence": 0.6}}`).
+  * **sample_rate** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – The sample rate of a numpy `audio`.
+  * **assign_options** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – Keyword arguments of `assign_speakers()`.
+* **Return type:**
+  [`Transcript`](scribed.base.html.md#scribed.base.Transcript)
+
 ### Modules
 
 | [`backends`](scribed.backends.html.md#module-scribed.backends)         | Implemented speech-to-text backends.                                                                               |
@@ -882,6 +904,7 @@ With `expect_text`, `ok` additionally requires the substring to appear.
 | [`base`](scribed.base.html.md#module-scribed.base)                 | Core types and normalized result objects for scribed.                                                              |
 | [`catalog`](scribed.catalog.html.md#scribed.catalog)                  | `ocracy.kit.ledger.Catalog` bound to scribed's data.                                                               |
 | [`credentials`](scribed.credentials.html.md#module-scribed.credentials)   | Credential resolution for remote transcription backends.                                                           |
+| [`diarize`](scribed.diarize.html.md#module-scribed.diarize)           | Who said what: diarize a recording locally, then put a speaker on every word.                                      |
 | [`make_backend`](scribed.make_backend.html.md#module-scribed.make_backend) | Abstraction tools for *building* transcription facades.                                                            |
 | [`readers`](scribed.readers.html.md#module-scribed.readers)           | Read a transcript back into a [`Transcript`](scribed.base.html.md#scribed.base.Transcript). |
 | [`registry`](scribed.registry.html.md#module-scribed.registry)         | Backend discovery, registration, and lazy loading.                                                                 |

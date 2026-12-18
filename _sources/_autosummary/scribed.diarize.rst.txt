@@ -1,0 +1,49 @@
+scribed.diarize
+===============
+
+.. automodule:: scribed.diarize
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_PYANNOTE_MODEL
+      PYANNOTE_ENVS
+      DFLT_DIARIZE_THREADS
+      DFLT_EMBEDDING_BATCH_SIZE
+      DFLT_NEAREST_TURN_S
+      DFLT_MERGE_GAP_S
+      DFLT_ABSORB_WORDS
+      CONTINUATION_PREFIXES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      apply_labels
+      as_turns
+      assign_speakers
+      check_output_path
+      close_diarizers
+      complete_identities
+      data_dir
+      diarize
+      first_appearance
+      jsonable
+      letter_labels
+      mono_16k_wav
+      pyannote_diarizer
+      resolve_identify
+      speaking_time
+      turns_json
+      turns_markdown
+      who_said_what
+      write_outputs
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Turn
+   

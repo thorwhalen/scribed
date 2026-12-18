@@ -18,4 +18,6 @@ scribed.tools
       doctor
       install
       status
+      diarize
+      who_said_what
    
