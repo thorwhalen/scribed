@@ -47,11 +47,13 @@ def test_top_level_help_lists_every_command():
     )
     assert out.returncode == 0, out.stderr
     for f in tools._dispatch_funcs:
-        assert f.__name__ in out.stdout
+        assert f.__name__.replace("_", "-") in out.stdout  # cw dashes names
 
 
 @pytest.mark.skipif(not HAS_CW, reason="cw (cli extra) not installed")
-@pytest.mark.parametrize("command", [f.__name__ for f in tools._dispatch_funcs])
+@pytest.mark.parametrize(
+    "command", [f.__name__.replace("_", "-") for f in tools._dispatch_funcs]
+)
 def test_every_subcommand_has_help(command):
     """``scribed <command> --help`` must build and render for every dispatched tool."""
     out = subprocess.run(

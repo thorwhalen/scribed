@@ -33,6 +33,18 @@ unsupported ones warn and are dropped.
 `Segment`s (`.text .start .end .speaker .confidence .words`) · `t.words` ·
 `t.speakers` · `t.srt` / `t.vtt` · `t.raw`.
 
+## Who said what (local diarization)
+
+```python
+t = scribed.who_said_what("meeting.m4a", language="fr")       # diarize + transcribe
+t = scribed.who_said_what("meeting.m4a", transcript="t.json",  # reuse a transcript
+                          labels={"Speaker B": "Ada"})           # names for this one only
+print(scribed.diarize.turns_markdown(t))  # - [00:01:02 - 00:01:09] **Speaker A**: ...
+turns = scribed.diarize.diarize("meeting.m4a", max_speakers=6) # just the turns
+```
+
+Diarization runs pyannote (speaker-diarization-3.1) on this machine, in an isolated environment scribed builds once under `~/.local/share/scribed/envs/` (needs `$HF_TOKEN` with the gated models' terms accepted, the first time); `diarizer=` swaps it. Speakers are `Speaker A/B...` by first appearance; `identify=` names the clusters it can: voxy's `voiceprints.identifier()` matches enrolled voice prints (`voxy who-said-what`, `voxy enrol`). CLI: `scribed diarize audio`, `scribed who-said-what audio --transcript t.json --labels "Speaker A=Ada" --out t.speakers.json` (JSON plus Markdown), or `--output md|json` to stdout.
+
 ## Pick / discover a backend
 
 ```python
