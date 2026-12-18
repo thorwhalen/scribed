@@ -147,11 +147,15 @@ def data_dir() -> Path:
 
 @contextmanager
 def mono_16k_wav(audio, *, sample_rate: Optional[int] = None) -> Iterable[str]:
-    """A temporary 16 kHz mono 16-bit WAV of ``audio`` (any input scribed reads).
+    """A 16 kHz mono 16-bit WAV of ``audio`` (any input scribed reads): ``audio``
+    itself when it already is one, else a temporary copy.
 
     ``sample_rate`` is the rate of a numpy ``audio`` (required for one: guessing it
     would shift every time).
     """
+    if isinstance(audio, (str, os.PathLike)) and _is_mono_16k_wav(audio):
+        yield str(audio)
+        return
     fd, out = tempfile.mkstemp(suffix=".wav")
     os.close(fd)
     try:
@@ -185,6 +189,20 @@ def mono_16k_wav(audio, *, sample_rate: Optional[int] = None) -> Iterable[str]:
             os.unlink(out)
         except OSError:
             pass
+
+
+def _is_mono_16k_wav(path) -> bool:
+    import wave
+
+    try:
+        with wave.open(str(path), "rb") as w:
+            return (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (
+                1,
+                2,
+                DIARIZE_SAMPLE_RATE,
+            )
+    except (OSError, EOFError, wave.Error):
+        return False
 
 
 # --------------------------------------------------------------------------------------
