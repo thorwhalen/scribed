@@ -18,6 +18,7 @@ dependency-free.
 
 from __future__ import annotations
 
+import inspect
 import math
 
 from scribed.base import Transcript
@@ -111,9 +112,32 @@ class Adapter(BaseTranscriberAdapter):
     def _transcribe_url(self, url: str, **native_kwargs) -> Transcript:
         """Scribe fetches ``url`` itself (up to 2 GB; pre-signed URLs work).
 
-        Direct file addresses only: page URLs (YouTube, ...) are the SDK's ``source_url``.
+        Direct file addresses only (the SDK's ``source_url`` also takes page URLs:
+        YouTube and the like). The SDK marks ``cloud_storage_url`` deprecated in favour
+        of ``source_url``: it is sent while the SDK accepts it, ``source_url`` once an
+        SDK no longer does (:func:`_address_keyword`).
         """
-        return self._convert(cloud_storage_url=url, **native_kwargs)
+        convert = self._get_client().speech_to_text.convert
+        return self._convert(**{_address_keyword(convert): url}, **native_kwargs)
+
+
+def _address_keyword(convert) -> str:
+    """The keyword ``convert`` takes an address under: ``cloud_storage_url``, else ``source_url``.
+
+    >>> _address_keyword(lambda *, cloud_storage_url=None, source_url=None, **kw: 0)
+    'cloud_storage_url'
+    >>> _address_keyword(lambda *, source_url=None, **kw: 0)
+    'source_url'
+    >>> _address_keyword(lambda **kw: 0)  # cannot tell: the one every SDK since 1.57 has
+    'cloud_storage_url'
+    """
+    try:
+        params = inspect.signature(convert).parameters
+    except (TypeError, ValueError):  # a builtin or a wrapper with no signature
+        return "cloud_storage_url"
+    if "source_url" in params and "cloud_storage_url" not in params:
+        return "source_url"
+    return "cloud_storage_url"
 
 
 def _segments_from_words(raw_words):
