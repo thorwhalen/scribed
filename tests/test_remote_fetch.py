@@ -251,3 +251,24 @@ def test_openai_gpt4o_warns_that_it_has_no_word_times(monkeypatch):
             word_timestamps=True,
         )
     assert "timestamp_granularities" not in seen[0]
+
+
+def test_elevenlabs_sends_source_url_once_the_sdk_drops_cloud_storage_url(monkeypatch, no_download):
+    calls = _fake_elevenlabs(monkeypatch)
+    import sys
+
+    client = sys.modules["elevenlabs.client"]
+    resp = types.SimpleNamespace(text="Hi", words=[], language_code="en", audio_duration_secs=1.0)
+
+    class Newer:
+        def __init__(self, api_key=None):
+            def convert(*, model_id, diarize=False, timestamps_granularity=None, source_url=None, file=None):
+                calls.append({"source_url": source_url, "file": file})
+                return resp
+
+            self.speech_to_text = types.SimpleNamespace(convert=convert)
+
+    client.ElevenLabs = Newer
+    _fresh_client(monkeypatch, "elevenlabs")
+    scribed.transcribe(URL, backend="elevenlabs")
+    assert calls[-1]["source_url"] == URL
