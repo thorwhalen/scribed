@@ -1,4 +1,4 @@
-> built 2026-12-18 19:47 UTC from 131e8eb (main) · scribed 0.0.25. Details: build_info.json
+> built 2026-12-20 22:23 UTC from 486e8d2 (main) · scribed 0.0.26. Details: build_info.json
 
 # index.html.md
 
@@ -140,12 +140,17 @@ so for one it cannot reach (a private network) pass `remote_fetch=False` to down
 ```python
 import scribed
 
-t = scribed.who_said_what("meeting.m4a", language="fr")   # diarize + transcribe, all local
+t = scribed.who_said_what(
+    "meeting.m4a", language="fr"
+)  # diarize + transcribe, all local
 for seg in t:
-    print(seg.start, seg.speaker, seg.text)                # Speaker A, Speaker B, ...
-print(scribed.diarize.turns_markdown(t))                   # one line per turn
-t = scribed.who_said_what("meeting.m4a", transcript="meeting.json",  # reuse a transcript
-                          labels={"Speaker B": "Ada"})       # names for this transcript only
+    print(seg.start, seg.speaker, seg.text)  # Speaker A, Speaker B, ...
+print(scribed.diarize.turns_markdown(t))  # one line per turn
+t = scribed.who_said_what(
+    "meeting.m4a",
+    transcript="meeting.json",  # reuse a transcript
+    labels={"Speaker B": "Ada"},
+)  # names for this transcript only
 ```
 
 `scribed.diarize.diarize(audio)` returns the turns alone. The default diarizer is pyannote’s `speaker-diarization-3.1`, run on your machine in an isolated environment scribed builds once under `~/.local/share/scribed/envs/` (needs `uv`, and `$HF_TOKEN` from an account that accepted the terms of the gated models, the first time), so torch never enters your own environment; `pyannote_diarizer(model="pyannote/speaker-diarization-community-1")` runs pyannote 4 in an environment of its own. Three seams: `diarizer=` (any `(wav_path, **hints) -> turns`), `identify=` (names the clusters it can, the rest are lettered; voxy’s `voiceprints.identifier()` matches enrolled voice prints), and `labels=`. CLI: `scribed diarize meeting.m4a`, `scribed who-said-what meeting.m4a --transcript meeting.json --out meeting.speakers.json` (writes the JSON and a Markdown beside it; `--identify voxy.voiceprints:identifier` names enrolled voices).
@@ -1362,7 +1367,7 @@ it can be handed one (see `ServiceHandle.with_api_key`).
 
 #### can_fetch_url(url)
 
-Scribe fetches only HTTPS addresses (`cloud_storage_url`).
+Scribe fetches only HTTPS addresses (`cloud_storage_url`, or `source_url` in newer SDKs).
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
@@ -4134,16 +4139,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-18 19:47 UTC** from commit 131e8eb on branch main, for **scribed 0.0.25** (from pyproject.toml).
+This documentation was built on **2026-12-20 22:23 UTC** from commit 486e8d2 on branch main, for **scribed 0.0.26** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.26) is behind the latest release on PyPI (0.0.27): `pip install scribed` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 131e8eb61a4a098f4a9b1e5a805bc4088121ebb5 |
+| Commit              | 486e8d2b08f0e619caa7da1cae9cf4828a8bc31a |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -4154,9 +4161,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 50374829649                                                                   |
+| Run          | 50688009988                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 131e8eb61a4a098f4a9b1e5a805bc4088121ebb5 (in the history of the built commit) |
+| Event commit | 486e8d2b08f0e619caa7da1cae9cf4828a8bc31a (in the history of the built commit) |
 
 ## Tools
 
@@ -4181,13 +4188,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.25, the same as the documented version.
+Latest release: 0.0.27, newer than the documented version (0.0.26).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 131e8eb61a4a098f4a9b1e5a805bc4088121ebb5
+git checkout 486e8d2b08f0e619caa7da1cae9cf4828a8bc31a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

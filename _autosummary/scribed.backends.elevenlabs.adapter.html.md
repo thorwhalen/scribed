@@ -35,7 +35,7 @@ it can be handed one (see `ServiceHandle.with_api_key`).
 
 #### can_fetch_url(url)
 
-Scribe fetches only HTTPS addresses (`cloud_storage_url`).
+Scribe fetches only HTTPS addresses (`cloud_storage_url`, or `source_url` in newer SDKs).
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
