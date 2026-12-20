@@ -106,7 +106,7 @@ class Adapter(BaseTranscriberAdapter):
         return self._convert(file=load_audio_bytes(audio), **native_kwargs)
 
     def can_fetch_url(self, url: str) -> bool:
-        """Scribe fetches only HTTPS addresses (``cloud_storage_url``)."""
+        """Scribe fetches only HTTPS addresses (``cloud_storage_url``, or ``source_url`` in newer SDKs)."""
         return super().can_fetch_url(url) and url.lower().startswith("https://")
 
     def _transcribe_url(self, url: str, **native_kwargs) -> Transcript:
