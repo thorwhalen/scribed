@@ -36,6 +36,7 @@ scribed.diarize
       pyannote_diarizer
       resolve_identify
       speaking_time
+      turn_for
       turns_json
       turns_markdown
       who_said_what

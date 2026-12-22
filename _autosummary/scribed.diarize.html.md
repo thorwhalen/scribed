@@ -63,6 +63,7 @@ redistribute it).
 | [`pyannote_diarizer`](#scribed.diarize.pyannote_diarizer)(\*[, model, requirements, ...])  | The default diarizer: pyannote in an isolated environment (built on first use).                                                   |
 | [`resolve_identify`](#scribed.diarize.resolve_identify)(ref, \*\*factory_kwargs)          | An `identify` from a `"module:factory"` reference (called with `factory_kwargs`).                                                 |
 | [`speaking_time`](#scribed.diarize.speaking_time)(turns)                               | Seconds each cluster speaks.                                                                                                      |
+| [`turn_for`](#scribed.diarize.turn_for)(start, end, turns, \*[, nearest_s])       | The turn overlapping `[start, end]` most, else the nearest within `nearest_s`.                                                    |
 | [`turns_json`](#scribed.diarize.turns_json)(transcript, \*[, words])                | A dict for `json.dumps(..., default=jsonable)`: identities, turns, one row per turn.                                              |
 | [`turns_markdown`](#scribed.diarize.turns_markdown)(transcript, \*[, confidence])       | One line per speaker turn: `- [start - end] **Label** (confidence): text`.                                                        |
 | [`who_said_what`](#scribed.diarize.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript of `audio`, made on this machine.                                                                   |
@@ -312,6 +313,23 @@ Seconds each cluster speaks.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### scribed.diarize.turn_for(start, end, turns, `*`, nearest_s=1.0)
+
+The turn overlapping `[start, end]` most, else the nearest within `nearest_s`.
+
+Times are in seconds. None when no turn overlaps the span or is that near.
+
+```pycon
+>>> ts = [Turn(0, 10, "A"), Turn(11.5, 11.6, "B")]
+>>> turn_for(10.3, 10.4, ts).cluster, turn_for(5, 5, ts).cluster
+('A', 'A')
+>>> turn_for(20, 21, ts) is None and turn_for(0, 1, []) is None
+True
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Turn`](#scribed.diarize.Turn)]
 
 ### scribed.diarize.turns_json(transcript, `*`, words=False)
 

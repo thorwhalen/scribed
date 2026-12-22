@@ -1,4 +1,4 @@
-> built 2026-12-22 19:15 UTC from 00ede40 (main) · scribed 0.0.27. Details: build_info.json
+> built 2026-12-22 19:19 UTC from 0ecdada (main) · scribed 0.0.28. Details: build_info.json
 
 # index.html.md
 
@@ -153,7 +153,7 @@ t = scribed.who_said_what(
 )  # names for this transcript only
 ```
 
-`scribed.diarize.diarize(audio)` returns the turns alone. The default diarizer is pyannote’s `speaker-diarization-3.1`, run on your machine in an isolated environment scribed builds once under `~/.local/share/scribed/envs/` (needs `uv`, and `$HF_TOKEN` from an account that accepted the terms of the gated models, the first time), so torch never enters your own environment; `pyannote_diarizer(model="pyannote/speaker-diarization-community-1")` runs pyannote 4 in an environment of its own. Three seams: `diarizer=` (any `(wav_path, **hints) -> turns`), `identify=` (names the clusters it can, the rest are lettered; voxy’s `voiceprints.identifier()` matches enrolled voice prints), and `labels=`. CLI: `scribed diarize meeting.m4a`, `scribed who-said-what meeting.m4a --transcript meeting.json --out meeting.speakers.json` (writes the JSON and a Markdown beside it; `--identify voxy.voiceprints:identifier` names enrolled voices).
+`scribed.diarize.diarize(audio)` returns the turns alone. `scribed.diarize.turn_for(start, end, turns)` gives the turn a time span belongs to, for segments of your own. The default diarizer is pyannote’s `speaker-diarization-3.1`, run on your machine in an isolated environment scribed builds once under `~/.local/share/scribed/envs/` (needs `uv`, and `$HF_TOKEN` from an account that accepted the terms of the gated models, the first time), so torch never enters your own environment; `pyannote_diarizer(model="pyannote/speaker-diarization-community-1")` runs pyannote 4 in an environment of its own. Three seams: `diarizer=` (any `(wav_path, **hints) -> turns`), `identify=` (names the clusters it can, the rest are lettered; voxy’s `voiceprints.identifier()` matches enrolled voice prints), and `labels=`. CLI: `scribed diarize meeting.m4a`, `scribed who-said-what meeting.m4a --transcript meeting.json --out meeting.speakers.json` (writes the JSON and a Markdown beside it; `--identify voxy.voiceprints:identifier` names enrolled voices).
 
 Models it downloads from huggingface.co: pyannote/speaker-diarization-3.1 and pyannote/segmentation-3.0 (MIT, gated: accept their terms) and pyannote/wespeaker-voxceleb-resnet34-LM (CC-BY-4.0: credit it if you redistribute it).
 
@@ -2649,6 +2649,7 @@ redistribute it).
 | [`pyannote_diarizer`](_autosummary/scribed.diarize.html.md#scribed.diarize.pyannote_diarizer)(\*[, model, requirements, ...])  | The default diarizer: pyannote in an isolated environment (built on first use).                                                   |
 | [`resolve_identify`](_autosummary/scribed.diarize.html.md#scribed.diarize.resolve_identify)(ref, \*\*factory_kwargs)          | An `identify` from a `"module:factory"` reference (called with `factory_kwargs`).                                                 |
 | [`speaking_time`](_autosummary/scribed.diarize.html.md#scribed.diarize.speaking_time)(turns)                               | Seconds each cluster speaks.                                                                                                      |
+| [`turn_for`](_autosummary/scribed.diarize.html.md#scribed.diarize.turn_for)(start, end, turns, \*[, nearest_s])       | The turn overlapping `[start, end]` most, else the nearest within `nearest_s`.                                                    |
 | [`turns_json`](_autosummary/scribed.diarize.html.md#scribed.diarize.turns_json)(transcript, \*[, words])                | A dict for `json.dumps(..., default=jsonable)`: identities, turns, one row per turn.                                              |
 | [`turns_markdown`](_autosummary/scribed.diarize.html.md#scribed.diarize.turns_markdown)(transcript, \*[, confidence])       | One line per speaker turn: `- [start - end] **Label** (confidence): text`.                                                        |
 | [`who_said_what`](_autosummary/scribed.diarize.html.md#scribed.diarize.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript of `audio`, made on this machine.                                                                   |
@@ -2898,6 +2899,23 @@ Seconds each cluster speaks.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### scribed.diarize.turn_for(start, end, turns, `*`, nearest_s=1.0)
+
+The turn overlapping `[start, end]` most, else the nearest within `nearest_s`.
+
+Times are in seconds. None when no turn overlaps the span or is that near.
+
+```pycon
+>>> ts = [Turn(0, 10, "A"), Turn(11.5, 11.6, "B")]
+>>> turn_for(10.3, 10.4, ts).cluster, turn_for(5, 5, ts).cluster
+('A', 'A')
+>>> turn_for(20, 21, ts) is None and turn_for(0, 1, []) is None
+True
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Turn`](_autosummary/scribed.diarize.html.md#scribed.diarize.Turn)]
 
 ### scribed.diarize.turns_json(transcript, `*`, words=False)
 
@@ -4140,16 +4158,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 19:15 UTC** from commit 00ede40 on branch main, for **scribed 0.0.27** (from pyproject.toml).
+This documentation was built on **2026-12-22 19:19 UTC** from commit 0ecdada on branch main, for **scribed 0.0.28** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.28) is behind the latest release on PyPI (0.0.29): `pip install scribed` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 00ede406fd479cbacc52d64802344c7e592dc8c2 |
+| Commit              | 0ecdada103e6aef5e3e576c365ac2e78328eb4d4 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -4160,9 +4180,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 51146069902                                                                   |
+| Run          | 51147034124                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 00ede406fd479cbacc52d64802344c7e592dc8c2 (in the history of the built commit) |
+| Event commit | 0ecdada103e6aef5e3e576c365ac2e78328eb4d4 (in the history of the built commit) |
 
 ## Tools
 
@@ -4187,13 +4207,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.27, the same as the documented version.
+Latest release: 0.0.29, newer than the documented version (0.0.28).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 00ede406fd479cbacc52d64802344c7e592dc8c2
+git checkout 0ecdada103e6aef5e3e576c365ac2e78328eb4d4
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

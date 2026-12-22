@@ -237,16 +237,19 @@ redistribute it).</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#scribed.diarize.speaking_time" title="scribed.diarize.speaking_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">speaking_time</span></code></a>(turns)</p></td>
 <td><p>Seconds each cluster speaks.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#scribed.diarize.turns_json" title="scribed.diarize.turns_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">turns_json</span></code></a>(transcript, *[, words])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#scribed.diarize.turn_for" title="scribed.diarize.turn_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">turn_for</span></code></a>(start, end, turns, *[, nearest_s])</p></td>
+<td><p>The turn overlapping <code class="docutils literal notranslate"><span class="pre">[start,</span> <span class="pre">end]</span></code> most, else the nearest within <code class="docutils literal notranslate"><span class="pre">nearest_s</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#scribed.diarize.turns_json" title="scribed.diarize.turns_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">turns_json</span></code></a>(transcript, *[, words])</p></td>
 <td><p>A dict for <code class="docutils literal notranslate"><span class="pre">json.dumps(...,</span> <span class="pre">default=jsonable)</span></code>: identities, turns, one row per turn.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#scribed.diarize.turns_markdown" title="scribed.diarize.turns_markdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">turns_markdown</span></code></a>(transcript, *[, confidence])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#scribed.diarize.turns_markdown" title="scribed.diarize.turns_markdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">turns_markdown</span></code></a>(transcript, *[, confidence])</p></td>
 <td><p>One line per speaker turn: <code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">[start</span> <span class="pre">-</span> <span class="pre">end]</span> <span class="pre">**Label**</span> <span class="pre">(confidence):</span> <span class="pre">text</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#scribed.diarize.who_said_what" title="scribed.diarize.who_said_what"><code class="xref py py-obj docutils literal notranslate"><span class="pre">who_said_what</span></code></a>(audio, *[, transcript, turns, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#scribed.diarize.who_said_what" title="scribed.diarize.who_said_what"><code class="xref py py-obj docutils literal notranslate"><span class="pre">who_said_what</span></code></a>(audio, *[, transcript, turns, ...])</p></td>
 <td><p>A speaker-labelled transcript of <code class="docutils literal notranslate"><span class="pre">audio</span></code>, made on this machine.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#scribed.diarize.write_outputs" title="scribed.diarize.write_outputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_outputs</span></code></a>(transcript, out)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#scribed.diarize.write_outputs" title="scribed.diarize.write_outputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_outputs</span></code></a>(transcript, out)</p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">out</span></code> (JSON, <a class="reference internal" href="#scribed.diarize.turns_json" title="scribed.diarize.turns_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">turns_json()</span></code></a>) and the Markdown beside it (<code class="docutils literal notranslate"><span class="pre">.md</span></code>).</p></td>
 </tr>
 </tbody>
@@ -547,6 +550,24 @@ one importing it: <code class="docutils literal notranslate"><span class="pre">"
 </dl>
 </dd></dl>
 <dl class="py function">
+<dt class="sig sig-object py" id="scribed.diarize.turn_for">
+<span class="sig-prename descclassname"><span class="pre">scribed.diarize.</span></span><span class="sig-name descname"><span class="pre">turn_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">turns</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nearest_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scribed/diarize.html#turn_for"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#scribed.diarize.turn_for" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#scribed.diarize.turn_for'">¶</a></dt>
+<dd><p>The turn overlapping <code class="docutils literal notranslate"><span class="pre">[start,</span> <span class="pre">end]</span></code> most, else the nearest within <code class="docutils literal notranslate"><span class="pre">nearest_s</span></code>.</p>
+<p>Times are in seconds. None when no turn overlaps the span or is that near.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">ts</span> <span class="o">=</span> <span class="p">[</span><span class="n">Turn</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">),</span> <span class="n">Turn</span><span class="p">(</span><span class="mf">11.5</span><span class="p">,</span> <span class="mf">11.6</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">)]</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">turn_for</span><span class="p">(</span><span class="mf">10.3</span><span class="p">,</span> <span class="mf">10.4</span><span class="p">,</span> <span class="n">ts</span><span class="p">)</span><span class="o">.</span><span class="n">cluster</span><span class="p">,</span> <span class="n">turn_for</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">ts</span><span class="p">)</span><span class="o">.</span><span class="n">cluster</span>
+</span><span id="line-3"><span class="go">('A', 'A')</span>
+</span><span id="line-4"><span class="gp">&gt;&gt;&gt; </span><span class="n">turn_for</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="n">ts</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">turn_for</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-5"><span class="go">True</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<a class="reference internal" href="#scribed.diarize.Turn" title="scribed.diarize.Turn"><code class="xref py py-class docutils literal notranslate"><span class="pre">Turn</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
 <dt class="sig sig-object py" id="scribed.diarize.turns_json">
 <span class="sig-prename descclassname"><span class="pre">scribed.diarize.</span></span><span class="sig-name descname"><span class="pre">turns_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transcript</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scribed/diarize.html#turns_json"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#scribed.diarize.turns_json" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#scribed.diarize.turns_json'">¶</a></dt>
 <dd><p>A dict for <code class="docutils literal notranslate"><span class="pre">json.dumps(...,</span> <span class="pre">default=jsonable)</span></code>: identities, turns, one row per turn.</p>
@@ -637,6 +658,7 @@ the clusters it names (the rest get letters); voxy’s
 <li><a :data-current="activeSection === '#scribed.diarize.pyannote_diarizer'" class="reference internal" href="#scribed.diarize.pyannote_diarizer"><code class="docutils literal notranslate"><span class="pre">pyannote_diarizer()</span></code></a></li>
 <li><a :data-current="activeSection === '#scribed.diarize.resolve_identify'" class="reference internal" href="#scribed.diarize.resolve_identify"><code class="docutils literal notranslate"><span class="pre">resolve_identify()</span></code></a></li>
 <li><a :data-current="activeSection === '#scribed.diarize.speaking_time'" class="reference internal" href="#scribed.diarize.speaking_time"><code class="docutils literal notranslate"><span class="pre">speaking_time()</span></code></a></li>
+<li><a :data-current="activeSection === '#scribed.diarize.turn_for'" class="reference internal" href="#scribed.diarize.turn_for"><code class="docutils literal notranslate"><span class="pre">turn_for()</span></code></a></li>
 <li><a :data-current="activeSection === '#scribed.diarize.turns_json'" class="reference internal" href="#scribed.diarize.turns_json"><code class="docutils literal notranslate"><span class="pre">turns_json()</span></code></a></li>
 <li><a :data-current="activeSection === '#scribed.diarize.turns_markdown'" class="reference internal" href="#scribed.diarize.turns_markdown"><code class="docutils literal notranslate"><span class="pre">turns_markdown()</span></code></a></li>
 <li><a :data-current="activeSection === '#scribed.diarize.who_said_what'" class="reference internal" href="#scribed.diarize.who_said_what"><code class="docutils literal notranslate"><span class="pre">who_said_what()</span></code></a></li>
@@ -654,7 +676,7 @@ the clusters it names (the rest get letters); voxy’s
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=cee5022b"></script>
+<script src="../_static/documentation_options.js?v=26ffa1e9"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
