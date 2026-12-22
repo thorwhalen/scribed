@@ -79,22 +79,35 @@ def test_usage_error_exits_two():
 
 
 @pytest.mark.skipif(not HAS_CW, reason="cw (cli extra) not installed")
-@pytest.mark.parametrize("encoding", ["cp1252", "cp850"])
 @pytest.mark.parametrize(
     "argv",
-    [["--help"], ["backends"]]
+    [["--help"], ["backends"], ["doctor"], ["find"], ["status"]]
     + [[f.__name__.replace("_", "-"), "--help"] for f in tools._dispatch_funcs],
     ids=" ".join,
 )
-def test_captured_output_in_a_windows_code_page_does_not_crash(argv, encoding):
-    env = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING=encoding)
+def test_piped_output_in_a_windows_code_page_is_written_as_utf8(argv):
+    env = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp850")
     out = subprocess.run(
         [sys.executable, "-m", "scribed", *argv],
         capture_output=True,
         timeout=60,
         env=env,
     )
-    assert out.returncode == 0, out.stderr.decode(encoding, "replace")
+    assert out.returncode == 0, out.stderr.decode("utf-8", "replace")
+    out.stdout.decode("utf-8")
+
+
+def test_redirected_text_outside_the_code_page_is_kept():
+    import io
+
+    from scribed.__main__ import _write_redirected_output_as_utf8
+
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="cp1252")
+    _write_redirected_output_as_utf8(stream)
+    stream.write("Καλημέρα ✓ Łódź")
+    stream.flush()
+    assert raw.getvalue().decode("utf-8") == "Καλημέρα ✓ Łódź"
 
 
 def test_friendly_error_when_cli_extra_missing(tmp_path):
