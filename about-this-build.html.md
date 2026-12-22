@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-20 22:23 UTC** from commit 486e8d2 on branch main, for **scribed 0.0.26** (from pyproject.toml).
+This documentation was built on **2026-12-22 19:15 UTC** from commit 00ede40 on branch main, for **scribed 0.0.27** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.26) is behind the latest release on PyPI (0.0.27): `pip install scribed` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 486e8d2b08f0e619caa7da1cae9cf4828a8bc31a |
+| Commit              | 00ede406fd479cbacc52d64802344c7e592dc8c2 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 50688009988                                                                   |
+| Run          | 51146069902                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 486e8d2b08f0e619caa7da1cae9cf4828a8bc31a (in the history of the built commit) |
+| Event commit | 00ede406fd479cbacc52d64802344c7e592dc8c2 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.27, newer than the documented version (0.0.26).
+Latest release: 0.0.27, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 486e8d2b08f0e619caa7da1cae9cf4828a8bc31a
+git checkout 00ede406fd479cbacc52d64802344c7e592dc8c2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

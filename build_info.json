@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-20T22:23:43Z",
+  "built_at": "2026-12-22T19:15:20Z",
   "package": {
     "name": "scribed",
-    "version": "0.0.26",
+    "version": "0.0.27",
     "display_name": "scribed",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "486e8d2b08f0e619caa7da1cae9cf4828a8bc31a",
-    "short_commit": "486e8d2",
+    "commit": "00ede406fd479cbacc52d64802344c7e592dc8c2",
+    "short_commit": "00ede40",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/scribed",
-    "commit_url": "https://github.com/thorwhalen/scribed/commit/486e8d2b08f0e619caa7da1cae9cf4828a8bc31a",
+    "commit_url": "https://github.com/thorwhalen/scribed/commit/00ede406fd479cbacc52d64802344c7e592dc8c2",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/scribed",
-    "sha": "486e8d2b08f0e619caa7da1cae9cf4828a8bc31a",
+    "sha": "00ede406fd479cbacc52d64802344c7e592dc8c2",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50688009988",
-    "run_url": "https://github.com/thorwhalen/scribed/actions/runs/50688009988",
+    "run_id": "51146069902",
+    "run_url": "https://github.com/thorwhalen/scribed/actions/runs/51146069902",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.27",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/scribed && cd scribed\ngit checkout 486e8d2b08f0e619caa7da1cae9cf4828a8bc31a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/scribed && cd scribed\ngit checkout 00ede406fd479cbacc52d64802344c7e592dc8c2\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.26) is behind the latest release on PyPI (0.0.27): `pip install scribed` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

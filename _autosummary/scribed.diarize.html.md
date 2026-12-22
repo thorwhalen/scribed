@@ -278,7 +278,8 @@ community-1 with pyannote 4) know their environment, any other needs
 `mps`: about five times faster than `cpu` on Apple Silicon). Returns
 `(wav_path, *, num_speakers=None, min_speakers=None, max_speakers=None) ->
 list[Turn]`. The worker process stays up between calls (the model loads once);
-[`close_diarizers()`](#scribed.diarize.close_diarizers) stops it.
+[`close_diarizers()`](#scribed.diarize.close_diarizers) stops it. The Hugging Face token (`$HF_TOKEN`) is read
+from the environment each time the process starts.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Turn`](#scribed.diarize.Turn)]]
