@@ -241,7 +241,8 @@ def pyannote_diarizer(
     ``mps``: about five times faster than ``cpu`` on Apple Silicon). Returns
     ``(wav_path, *, num_speakers=None, min_speakers=None, max_speakers=None) ->
     list[Turn]``. The worker process stays up between calls (the model loads once);
-    :func:`close_diarizers` stops it.
+    :func:`close_diarizers` stops it. The Hugging Face token (``$HF_TOKEN``) is read
+    from the environment each time the process starts.
     """
     if requirements is None:
         if model not in PYANNOTE_ENVS:
@@ -291,12 +292,13 @@ def _pyannote_worker(env_name, requirements, path, init):
             )
             python = isolated.ensure_env(spec, path)
             adapter = Path(__file__).parent / "data" / "workers" / "pyannote_adapter.py"
-            token = {v: os.environ[v] for v in HF_TOKEN_ENV_VARS if os.environ.get(v)}
+            # No token in env=: the process inherits os.environ each time it starts,
+            # so a corrected token is used by the next start of this cached worker.
             _WORKERS[key] = isolated.Worker(
                 python,
                 adapter,
                 init=init,
-                env={"HF_HOME": str(data_dir() / "models" / "hf"), **token},
+                env={"HF_HOME": str(data_dir() / "models" / "hf")},
             )
         return _WORKERS[key]
 

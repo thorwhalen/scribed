@@ -185,6 +185,7 @@ def test_pyannote_diarizer_builds_one_worker_per_spec(monkeypatch, tmp_path):
 
     class Worker:
         def __init__(self, python, adapter, *, init, env):
+            assert not set(env) & set(d.HF_TOKEN_ENV_VARS)  # inherited at start instead
             built.append((python, init["model"], env["HF_HOME"]))
 
         def call(self, name, **kw):
@@ -199,6 +200,7 @@ def test_pyannote_diarizer_builds_one_worker_per_spec(monkeypatch, tmp_path):
     )
     monkeypatch.setitem(sys.modules, "ps", types.SimpleNamespace(isolated=isolated))
     monkeypatch.setenv(d.DATA_DIR_ENV_VAR, str(tmp_path))
+    monkeypatch.setenv("HF_TOKEN", "hf-test")  # or the env= assert passes on any code
     d.close_diarizers()
     diarizer = d.pyannote_diarizer()
     assert diarizer("a.wav", num_speakers=2) == [d.Turn(0.0, 1.0, "S0")]
@@ -208,6 +210,29 @@ def test_pyannote_diarizer_builds_one_worker_per_spec(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="requirements="):
         d.pyannote_diarizer(model="someone/else")
     d.close_diarizers()
+
+
+def test_a_corrected_token_is_used_by_the_next_start_of_the_worker(monkeypatch, tmp_path):
+    from functools import partial
+
+    isolated = pytest.importorskip("ps.isolated")
+    seen = []
+
+    def spawn(argv, *, env, **_):
+        seen.append(env.get("HF_TOKEN"))
+        raise OSError("no process in tests")
+
+    monkeypatch.setattr(isolated, "ensure_env", lambda spec, path: sys.executable)
+    monkeypatch.setattr(isolated, "Worker", partial(isolated.Worker, spawn=spawn))
+    monkeypatch.setenv(d.DATA_DIR_ENV_VAR, str(tmp_path))
+    d.close_diarizers()
+    diarizer = d.pyannote_diarizer()
+    for token in ("wrong", "good"):
+        monkeypatch.setenv("HF_TOKEN", token)
+        with pytest.raises(OSError):
+            diarizer("a.wav")
+    d.close_diarizers()
+    assert seen == ["wrong", "good"]
 
 
 def test_cli_parse_labels():
