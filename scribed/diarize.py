@@ -455,12 +455,22 @@ def _distance(start: float, end: float, turn: Turn) -> float:
     return max(0.0, turn.start - end, start - turn.end)
 
 
-def _turn_for(start: float, end: float, turns: Sequence[Turn], nearest_s: float):
+def turn_for(
+    start: float,
+    end: float,
+    turns: Sequence[Turn],
+    *,
+    nearest_s: float = DFLT_NEAREST_TURN_S,
+) -> Optional[Turn]:
     """The turn overlapping ``[start, end]`` most, else the nearest within ``nearest_s``.
 
+    Times are in seconds. None when no turn overlaps the span or is that near.
+
     >>> ts = [Turn(0, 10, "A"), Turn(11.5, 11.6, "B")]
-    >>> _turn_for(10.3, 10.4, ts, 1.0).cluster, _turn_for(5, 5, ts, 1.0).cluster
+    >>> turn_for(10.3, 10.4, ts).cluster, turn_for(5, 5, ts).cluster
     ('A', 'A')
+    >>> turn_for(20, 21, ts) is None and turn_for(0, 1, []) is None
+    True
     """
     best, best_overlap = None, 0.0
     for t in turns:
@@ -513,7 +523,7 @@ def assign_speakers(
     for seg in transcript.segments:
         if not any(w.span is not None for w in seg.words):
             turn = (
-                _turn_for(seg.start, seg.end, turns, nearest_s)
+                turn_for(seg.start, seg.end, turns, nearest_s=nearest_s)
                 if seg.start is not None and turns
                 else None
             )
@@ -529,7 +539,9 @@ def assign_speakers(
                 cluster = current[0]
             else:
                 turn = (
-                    _turn_for(word.start, word.end, turns, nearest_s) if turns else None
+                    turn_for(word.start, word.end, turns, nearest_s=nearest_s)
+                    if turns
+                    else None
                 )
                 cluster = turn.cluster if turn else None
             if current and current[0] == cluster:

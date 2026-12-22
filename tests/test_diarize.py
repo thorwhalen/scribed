@@ -305,7 +305,7 @@ def test_pyannote_separates_two_synthetic_voices(tmp_path):
     # the cluster speaking in each scripted turn alternates like the voices
     total = sum(t.duration for t in turns)
     assert total > 5
-    firsts = [d._turn_for(a, a + 0.5, turns, 1.0).cluster for a in _turn_starts(turns, len(order))]
+    firsts = [d.turn_for(a, a + 0.5, turns).cluster for a in _turn_starts(turns, len(order))]
     assert firsts[0] != firsts[1] and firsts[0] == firsts[2]
 
 
