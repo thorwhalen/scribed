@@ -200,6 +200,7 @@ def test_pyannote_diarizer_builds_one_worker_per_spec(monkeypatch, tmp_path):
     )
     monkeypatch.setitem(sys.modules, "ps", types.SimpleNamespace(isolated=isolated))
     monkeypatch.setenv(d.DATA_DIR_ENV_VAR, str(tmp_path))
+    monkeypatch.setenv("HF_TOKEN", "hf-test")  # or the env= assert passes on any code
     d.close_diarizers()
     diarizer = d.pyannote_diarizer()
     assert diarizer("a.wav", num_speakers=2) == [d.Turn(0.0, 1.0, "S0")]
