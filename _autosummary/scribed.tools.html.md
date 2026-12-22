@@ -8,19 +8,19 @@ turns their signatures into subcommands and options. Run `scribed <command>
 
 ### Functions
 
-| [`transcribe`](#scribed.tools.transcribe)(audio, \*[, backend, language, ...])    | Transcribe an audio file/URL and print the result.                                  |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`backends`](#scribed.tools.backends)(\*[, capability])                         | List the backends scribed can run right now (optionally by capability).             |
-| [`info`](#scribed.tools.info)(backend_id)                                   | Print a backend's full ledger record as JSON.                                       |
-| [`find`](#scribed.tools.find)(\*[, local, remote, free, implemented, ...])  | Filter the ledger and print matching backends (id, where, pricing, best-for).       |
-| [`scaffold`](#scribed.tools.scaffold)(backend_id, \*[, dest])                   | Generate a new backend package from its ledger entry.                               |
-| [`validate`](#scribed.tools.validate)(backend_id)                               | Smoke-test a backend adapter end to end and print the report.                       |
-| [`requirements`](#scribed.tools.requirements)(backend_id, \*[, gpu])                | Show what a backend needs to run (pip, system deps, GPU, weights, creds).           |
-| [`doctor`](#scribed.tools.doctor)()                                           | Report which backends are usable now, and how to install the rest.                  |
-| [`install`](#scribed.tools.install)(backend_id, \*[, gpu, yes])                | Plan (default) or run (`--yes`) the pip install for a backend.                      |
-| [`status`](#scribed.tools.status)(\*[, level, run_tests, names])              | Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested). |
-| [`diarize`](#scribed.tools.diarize)(audio, \*[, num_speakers, ...])            | Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.           |
-| [`who_said_what`](#scribed.tools.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript: diarize locally, then a speaker on every turn.       |
+| [`transcribe`](#scribed.tools.transcribe)(audio, \*[, backend, language, ...])    | Transcribe an audio file/URL and print the result.                                                           |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| [`backends`](#scribed.tools.backends)(\*[, capability])                         | List the backends scribed can run right now (optionally by capability).                                      |
+| [`info`](#scribed.tools.info)(backend_id)                                   | Print a backend's full ledger record as JSON.                                                                |
+| [`find`](#scribed.tools.find)(\*[, local, remote, free, implemented, ...])  | Filter the ledger and print matching backends (id, where, pricing, best-for).                                |
+| [`scaffold`](#scribed.tools.scaffold)(backend_id, \*[, dest])                   | Generate a new backend package from its ledger entry.                                                        |
+| [`validate`](#scribed.tools.validate)(backend_id)                               | Smoke-test a backend adapter end to end and print the report.                                                |
+| [`requirements`](#scribed.tools.requirements)(backend_id, \*[, gpu])                | Show what a backend needs to run (pip, system deps, GPU, weights, creds).                                    |
+| [`doctor`](#scribed.tools.doctor)()                                           | Report which backends are usable now, and how to install the rest.                                           |
+| [`install`](#scribed.tools.install)(backend_id, \*[, gpu, yes])                | Plan (default) or run (`--yes`) the pip install for a backend.                                               |
+| [`status`](#scribed.tools.status)(\*[, level, run_tests, names])              | Print an ASR-backend readiness table (levels, each within the one before: all, implemented, set_up, tested). |
+| [`diarize`](#scribed.tools.diarize)(audio, \*[, num_speakers, ...])            | Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.                                    |
+| [`who_said_what`](#scribed.tools.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript: diarize locally, then a speaker on every turn.                                |
 
 ### scribed.tools.backends(`*`, capability=None)
 
@@ -102,7 +102,7 @@ Generate a new backend package from its ledger entry.
 
 ### scribed.tools.status(`*`, level='all', run_tests=False, names=False)
 
-Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested).
+Print an ASR-backend readiness table (levels, each within the one before: all, implemented, set_up, tested).
 
 * **Parameters:**
   * **level** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Restrict rows to a level: `all` | `implemented` | `set_up` | `tested`.

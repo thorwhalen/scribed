@@ -163,7 +163,7 @@ turns their signatures into subcommands and options. Run <code class="docutils l
 <td><p>Plan (default) or run (<code class="docutils literal notranslate"><span class="pre">--yes</span></code>) the pip install for a backend.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#scribed.tools.status" title="scribed.tools.status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">status</span></code></a>(*[, level, run_tests, names])</p></td>
-<td><p>Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested).</p></td>
+<td><p>Print an ASR-backend readiness table (levels, each within the one before: all, implemented, set_up, tested).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#scribed.tools.diarize" title="scribed.tools.diarize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diarize</span></code></a>(audio, *[, num_speakers, ...])</p></td>
 <td><p>Diarize a recording on this machine: JSON <code class="docutils literal notranslate"><span class="pre">[[start,</span> <span class="pre">end,</span> <span class="pre">cluster],</span> <span class="pre">...]</span></code>.</p></td>
@@ -283,7 +283,7 @@ wheels are surfaced, not run automatically.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="scribed.tools.status">
 <span class="sig-prename descclassname"><span class="pre">scribed.tools.</span></span><span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'all'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_tests</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scribed/tools.html#status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#scribed.tools.status" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#scribed.tools.status'">¶</a></dt>
-<dd><p>Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested).</p>
+<dd><p>Print an ASR-backend readiness table (levels, each within the one before: all, implemented, set_up, tested).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -383,7 +383,7 @@ are labels or cluster ids; <code class="docutils literal notranslate"><span clas
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=26ffa1e9"></script>
+<script src="../_static/documentation_options.js?v=828725f0"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

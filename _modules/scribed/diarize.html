@@ -1130,10 +1130,11 @@
 </span><span id="line-889">    <span class="n">out</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
 </span><span id="line-890">        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
 </span><span id="line-891">            <span class="n">turns_json</span><span class="p">(</span><span class="n">transcript</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">jsonable</span>
-</span><span id="line-892">        <span class="p">)</span>
-</span><span id="line-893">    <span class="p">)</span>
-</span><span id="line-894">    <span class="n">md</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">turns_markdown</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-895">    <span class="k">return</span> <span class="n">out</span><span class="p">,</span> <span class="n">md</span></div>
+</span><span id="line-892">        <span class="p">),</span>
+</span><span id="line-893">        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
+</span><span id="line-894">    <span class="p">)</span>
+</span><span id="line-895">    <span class="n">md</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">turns_markdown</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span id="line-896">    <span class="k">return</span> <span class="n">out</span><span class="p">,</span> <span class="n">md</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -1148,7 +1149,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=26ffa1e9"></script>
+    <script src="../../_static/documentation_options.js?v=828725f0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

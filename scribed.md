@@ -1,4 +1,4 @@
-> built 2026-12-22 19:19 UTC from 0ecdada (main) · scribed 0.0.28. Details: build_info.json
+> built 2026-12-22 19:24 UTC from 6f8b97e (main) · scribed 0.0.29. Details: build_info.json
 
 # index.html.md
 
@@ -3752,19 +3752,19 @@ turns their signatures into subcommands and options. Run `scribed <command>
 
 ### Functions
 
-| [`transcribe`](_autosummary/scribed.tools.html.md#scribed.tools.transcribe)(audio, \*[, backend, language, ...])    | Transcribe an audio file/URL and print the result.                                  |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`backends`](_autosummary/scribed.tools.html.md#scribed.tools.backends)(\*[, capability])                         | List the backends scribed can run right now (optionally by capability).             |
-| [`info`](_autosummary/scribed.tools.html.md#scribed.tools.info)(backend_id)                                   | Print a backend's full ledger record as JSON.                                       |
-| [`find`](_autosummary/scribed.tools.html.md#scribed.tools.find)(\*[, local, remote, free, implemented, ...])  | Filter the ledger and print matching backends (id, where, pricing, best-for).       |
-| [`scaffold`](_autosummary/scribed.tools.html.md#scribed.tools.scaffold)(backend_id, \*[, dest])                   | Generate a new backend package from its ledger entry.                               |
-| [`validate`](_autosummary/scribed.tools.html.md#scribed.tools.validate)(backend_id)                               | Smoke-test a backend adapter end to end and print the report.                       |
-| [`requirements`](_autosummary/scribed.tools.html.md#scribed.tools.requirements)(backend_id, \*[, gpu])                | Show what a backend needs to run (pip, system deps, GPU, weights, creds).           |
-| [`doctor`](_autosummary/scribed.tools.html.md#scribed.tools.doctor)()                                           | Report which backends are usable now, and how to install the rest.                  |
-| [`install`](_autosummary/scribed.tools.html.md#scribed.tools.install)(backend_id, \*[, gpu, yes])                | Plan (default) or run (`--yes`) the pip install for a backend.                      |
-| [`status`](_autosummary/scribed.tools.html.md#scribed.tools.status)(\*[, level, run_tests, names])              | Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested). |
-| [`diarize`](_autosummary/scribed.tools.html.md#scribed.tools.diarize)(audio, \*[, num_speakers, ...])            | Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.           |
-| [`who_said_what`](_autosummary/scribed.tools.html.md#scribed.tools.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript: diarize locally, then a speaker on every turn.       |
+| [`transcribe`](_autosummary/scribed.tools.html.md#scribed.tools.transcribe)(audio, \*[, backend, language, ...])    | Transcribe an audio file/URL and print the result.                                                           |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| [`backends`](_autosummary/scribed.tools.html.md#scribed.tools.backends)(\*[, capability])                         | List the backends scribed can run right now (optionally by capability).                                      |
+| [`info`](_autosummary/scribed.tools.html.md#scribed.tools.info)(backend_id)                                   | Print a backend's full ledger record as JSON.                                                                |
+| [`find`](_autosummary/scribed.tools.html.md#scribed.tools.find)(\*[, local, remote, free, implemented, ...])  | Filter the ledger and print matching backends (id, where, pricing, best-for).                                |
+| [`scaffold`](_autosummary/scribed.tools.html.md#scribed.tools.scaffold)(backend_id, \*[, dest])                   | Generate a new backend package from its ledger entry.                                                        |
+| [`validate`](_autosummary/scribed.tools.html.md#scribed.tools.validate)(backend_id)                               | Smoke-test a backend adapter end to end and print the report.                                                |
+| [`requirements`](_autosummary/scribed.tools.html.md#scribed.tools.requirements)(backend_id, \*[, gpu])                | Show what a backend needs to run (pip, system deps, GPU, weights, creds).                                    |
+| [`doctor`](_autosummary/scribed.tools.html.md#scribed.tools.doctor)()                                           | Report which backends are usable now, and how to install the rest.                                           |
+| [`install`](_autosummary/scribed.tools.html.md#scribed.tools.install)(backend_id, \*[, gpu, yes])                | Plan (default) or run (`--yes`) the pip install for a backend.                                               |
+| [`status`](_autosummary/scribed.tools.html.md#scribed.tools.status)(\*[, level, run_tests, names])              | Print an ASR-backend readiness table (levels, each within the one before: all, implemented, set_up, tested). |
+| [`diarize`](_autosummary/scribed.tools.html.md#scribed.tools.diarize)(audio, \*[, num_speakers, ...])            | Diarize a recording on this machine: JSON `[[start, end, cluster], ...]`.                                    |
+| [`who_said_what`](_autosummary/scribed.tools.html.md#scribed.tools.who_said_what)(audio, \*[, transcript, turns, ...]) | A speaker-labelled transcript: diarize locally, then a speaker on every turn.                                |
 
 ### scribed.tools.backends(`*`, capability=None)
 
@@ -3846,7 +3846,7 @@ Generate a new backend package from its ledger entry.
 
 ### scribed.tools.status(`*`, level='all', run_tests=False, names=False)
 
-Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested).
+Print an ASR-backend readiness table (levels, each within the one before: all, implemented, set_up, tested).
 
 * **Parameters:**
   * **level** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Restrict rows to a level: `all` | `implemented` | `set_up` | `tested`.
@@ -4158,18 +4158,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 19:19 UTC** from commit 0ecdada on branch main, for **scribed 0.0.28** (from pyproject.toml).
+This documentation was built on **2026-12-22 19:24 UTC** from commit 6f8b97e on branch main, for **scribed 0.0.29** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.28) is behind the latest release on PyPI (0.0.29): `pip install scribed` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0ecdada103e6aef5e3e576c365ac2e78328eb4d4 |
+| Commit              | 6f8b97e790f323498e3aa9807af86409127f9001 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -4180,9 +4178,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 51147034124                                                                   |
+| Run          | 51148043254                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0ecdada103e6aef5e3e576c365ac2e78328eb4d4 (in the history of the built commit) |
+| Event commit | 6f8b97e790f323498e3aa9807af86409127f9001 (in the history of the built commit) |
 
 ## Tools
 
@@ -4207,13 +4205,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.29, newer than the documented version (0.0.28).
+Latest release: 0.0.29, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 0ecdada103e6aef5e3e576c365ac2e78328eb4d4
+git checkout 6f8b97e790f323498e3aa9807af86409127f9001
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
