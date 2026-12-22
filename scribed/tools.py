@@ -254,7 +254,7 @@ def install(backend_id: str, *, gpu: bool = False, yes: bool = False):
 
 
 def status(*, level: str = "all", run_tests: bool = False, names: bool = False):
-    """Print an ASR-backend readiness table (levels: all ⊇ implemented ⊇ set_up ⊇ tested).
+    """Print an ASR-backend readiness table (levels, each within the one before: all, implemented, set_up, tested).
 
     :param level: Restrict rows to a level: ``all`` | ``implemented`` | ``set_up`` | ``tested``.
     :param run_tests: Actually transcription-test the set-up backends — makes real API

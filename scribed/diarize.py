@@ -889,7 +889,8 @@ def write_outputs(
     out.write_text(
         json.dumps(
             turns_json(transcript), indent=2, ensure_ascii=False, default=jsonable
-        )
+        ),
+        encoding="utf-8",
     )
-    md.write_text(turns_markdown(transcript) + "\n")
+    md.write_text(turns_markdown(transcript) + "\n", encoding="utf-8")
     return out, md

@@ -19,13 +19,30 @@ offers it to ``argcomplete`` before parsing, so the ``PYTHON_ARGCOMPLETE_OK`` ma
 above keeps working with no adapter.
 """
 
+import codecs
+
+
+def _write_redirected_output_as_utf8(stream) -> None:
+    """Switch a piped or redirected ``stream`` to UTF-8 when it is something else.
+
+    On Windows it gets a code page (cp1252, cp850), which cannot encode help marks or
+    most of the world's text: printing raised, and replacing characters would lose a
+    transcript. A console is left alone (Python already writes Unicode to it).
+    """
+    reconfigure = getattr(stream, "reconfigure", None)  # absent on stand-ins
+    if reconfigure is None or stream.isatty():
+        return
+    if codecs.lookup(stream.encoding).name != "utf-8":
+        reconfigure(encoding="utf-8")
+
 
 def main() -> None:
+    import sys
+
+    _write_redirected_output_as_utf8(sys.stdout)
     try:
         import cw
     except ImportError:  # pragma: no cover - exercised only without the extra
-        import sys
-
         sys.exit(
             "The scribed CLI requires 'cw'. Install it with: pip install 'scribed[cli]'"
         )
