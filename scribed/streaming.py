@@ -41,12 +41,12 @@ import numpy as np
 
 from scribed.audio import (
     STT_SAMPLE_RATE,
-    load_audio,
     to_mono,
     to_mono_16k,
     to_wav_bytes,
 )
 from scribed.base import AudioChunk, AudioInput, Segment, Transcript
+from scribed.util import to_waveform
 from scribed.vad import VAD, segment_utterances
 
 
