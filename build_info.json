@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T11:59:17Z",
+  "built_at": "2026-12-23T12:03:04Z",
   "package": {
     "name": "scribed",
-    "version": "0.0.30",
+    "version": "0.0.31",
     "display_name": "scribed",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "59f309684728b37e39b8100ae3447c0523b8c7b5",
-    "short_commit": "59f3096",
+    "commit": "0a476ef09dae60e43c9512f656a64f866e2208b1",
+    "short_commit": "0a476ef",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/scribed",
-    "commit_url": "https://github.com/thorwhalen/scribed/commit/59f309684728b37e39b8100ae3447c0523b8c7b5",
+    "commit_url": "https://github.com/thorwhalen/scribed/commit/0a476ef09dae60e43c9512f656a64f866e2208b1",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/scribed",
-    "sha": "59f309684728b37e39b8100ae3447c0523b8c7b5",
+    "sha": "0a476ef09dae60e43c9512f656a64f866e2208b1",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51326409147",
-    "run_url": "https://github.com/thorwhalen/scribed/actions/runs/51326409147",
+    "run_id": "51327134264",
+    "run_url": "https://github.com/thorwhalen/scribed/actions/runs/51327134264",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.30",
+    "latest": "0.0.31",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/scribed && cd scribed\ngit checkout 59f309684728b37e39b8100ae3447c0523b8c7b5\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/scribed && cd scribed\ngit checkout 0a476ef09dae60e43c9512f656a64f866e2208b1\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

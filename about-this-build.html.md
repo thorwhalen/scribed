@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 11:59 UTC** from commit 59f3096 on branch main, for **scribed 0.0.30** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:03 UTC** from commit 0a476ef on branch main, for **scribed 0.0.31** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 59f309684728b37e39b8100ae3447c0523b8c7b5 |
+| Commit              | 0a476ef09dae60e43c9512f656a64f866e2208b1 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 51326409147                                                                   |
+| Run          | 51327134264                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 59f309684728b37e39b8100ae3447c0523b8c7b5 (in the history of the built commit) |
+| Event commit | 0a476ef09dae60e43c9512f656a64f866e2208b1 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.30, the same as the documented version.
+Latest release: 0.0.31, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 59f309684728b37e39b8100ae3447c0523b8c7b5
+git checkout 0a476ef09dae60e43c9512f656a64f866e2208b1
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

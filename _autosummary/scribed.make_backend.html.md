@@ -122,7 +122,7 @@ Build a normalized [`Segment`](scribed.base.html.md#scribed.base.Segment).
 `start`/`end` are **seconds** (converted to the millisecond
 [`TimeSpan`](scribed.base.html.md#scribed.base.TimeSpan) internally). `confidence` is normalized to
 `[0, 1]` via `conf_scale` (e.g. `conf_scale=100` for percent-scale
-engines).
+engines). Without either time, the segment spans its timed `words`.
 
 * **Return type:**
   [`Segment`](scribed.base.html.md#scribed.base.Segment)

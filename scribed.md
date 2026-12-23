@@ -1,4 +1,4 @@
-> built 2026-12-23 11:59 UTC from 59f3096 (main) · scribed 0.0.30. Details: build_info.json
+> built 2026-12-23 12:03 UTC from 0a476ef (main) · scribed 0.0.31. Details: build_info.json
 
 # index.html.md
 
@@ -964,7 +964,7 @@ Build a normalized [`Segment`](_autosummary/scribed.base.html.md#scribed.base.Se
 `start`/`end` are **seconds** (converted to the millisecond
 [`TimeSpan`](_autosummary/scribed.base.html.md#scribed.base.TimeSpan) internally). `confidence` is normalized to
 `[0, 1]` via `conf_scale` (e.g. `conf_scale=100` for percent-scale
-engines).
+engines). Without either time, the segment spans its timed `words`.
 
 * **Return type:**
   [`Segment`](_autosummary/scribed.base.html.md#scribed.base.Segment)
@@ -3093,7 +3093,7 @@ Build a normalized [`Segment`](_autosummary/scribed.base.html.md#scribed.base.Se
 `start`/`end` are **seconds** (converted to the millisecond
 [`TimeSpan`](_autosummary/scribed.base.html.md#scribed.base.TimeSpan) internally). `confidence` is normalized to
 `[0, 1]` via `conf_scale` (e.g. `conf_scale=100` for percent-scale
-engines).
+engines). Without either time, the segment spans its timed `words`.
 
 * **Return type:**
   [`Segment`](_autosummary/scribed.base.html.md#scribed.base.Segment)
@@ -4158,7 +4158,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 11:59 UTC** from commit 59f3096 on branch main, for **scribed 0.0.30** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:03 UTC** from commit 0a476ef on branch main, for **scribed 0.0.31** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4167,7 +4167,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 59f309684728b37e39b8100ae3447c0523b8c7b5 |
+| Commit              | 0a476ef09dae60e43c9512f656a64f866e2208b1 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -4178,9 +4178,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 51326409147                                                                   |
+| Run          | 51327134264                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 59f309684728b37e39b8100ae3447c0523b8c7b5 (in the history of the built commit) |
+| Event commit | 0a476ef09dae60e43c9512f656a64f866e2208b1 (in the history of the built commit) |
 
 ## Tools
 
@@ -4205,13 +4205,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.30, the same as the documented version.
+Latest release: 0.0.31, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 59f309684728b37e39b8100ae3447c0523b8c7b5
+git checkout 0a476ef09dae60e43c9512f656a64f866e2208b1
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

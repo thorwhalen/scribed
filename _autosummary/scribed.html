@@ -1073,7 +1073,7 @@ With <code class="docutils literal notranslate"><span class="pre">model</span></
 <p><code class="docutils literal notranslate"><span class="pre">start</span></code>/<code class="docutils literal notranslate"><span class="pre">end</span></code> are <strong>seconds</strong> (converted to the millisecond
 <a class="reference internal" href="scribed.base.html#scribed.base.TimeSpan" title="scribed.base.TimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeSpan</span></code></a> internally). <code class="docutils literal notranslate"><span class="pre">confidence</span></code> is normalized to
 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> via <code class="docutils literal notranslate"><span class="pre">conf_scale</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">conf_scale=100</span></code> for percent-scale
-engines).</p>
+engines). Without either time, the segment spans its timed <code class="docutils literal notranslate"><span class="pre">words</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="scribed.base.html#scribed.base.Segment" title="scribed.base.Segment"><code class="xref py py-class docutils literal notranslate"><span class="pre">Segment</span></code></a></span></p>
@@ -1441,7 +1441,7 @@ the clusters it names (the rest get letters); voxy’s
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=61a342a2"></script>
+<script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
