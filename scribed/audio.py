@@ -104,13 +104,22 @@ def float_samples(data: np.ndarray) -> np.ndarray:
     [0.0, 0.5, -1.0]
     >>> float_samples(np.array([0, 128, 192], dtype="uint8")).tolist()
     [-1.0, 0.0, 0.5]
+
+    64-bit integers are refused: they come from arithmetic on narrower samples, and
+    their range does not say how loud those are.
     """
     data = np.asarray(data)
     if data.dtype.kind not in "iu":
         return data.astype("float32", copy=False)
+    if data.dtype.itemsize > 4:
+        raise ValueError(
+            f"A waveform of {data.dtype} does not say its scale: cast it to the "
+            "integer type of its samples, for instance audio.astype('int16')"
+        )
     half = 2.0 ** (8 * data.dtype.itemsize - 1)
     zero = half if data.dtype.kind == "u" else 0.0
-    return ((data.astype("float64") - zero) / half).astype("float32")
+    exact = "float32" if data.dtype.itemsize < 4 else "float64"
+    return ((data.astype(exact) - zero) / half).astype("float32", copy=False)
 
 
 def to_mono(data: np.ndarray) -> np.ndarray:

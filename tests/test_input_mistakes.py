@@ -50,6 +50,7 @@ def test_text_that_mentions_a_file_is_still_text():
     assert scribed.read_transcript("ned: open notes.txt\n").text == "open notes.txt"
     two = scribed.read_transcript("carl: Hi.\nned: see notes.txt")
     assert two.speakers == ["carl", "ned"]
+    assert scribed.read_transcript("carl: a\0b").speakers == ["carl"]
     long = "word " * 1000 + "notes.txt"
     assert scribed.read_transcript(long).text == long
 
@@ -121,7 +122,7 @@ def _for_whisper(audio):
 @pytest.mark.parametrize("load", [_as_a_file, _decoded, _for_whisper])
 @pytest.mark.parametrize("rate", [8_000, 16_000, 48_000])
 @pytest.mark.parametrize(
-    "kind", ["mono", "stereo", "int16", ">i2", "int64", "uint8", "float16"]
+    "kind", ["mono", "stereo", "int16", ">i2", "int32", "uint8", "float16"]
 )
 def test_a_waveform_is_heard_at_its_own_rate(monkeypatch, recwarn, load, rate, kind):
     np = pytest.importorskip("numpy")
@@ -166,6 +167,16 @@ def test_who_said_what_transcribes_a_waveform_at_its_rate(monkeypatch):
         backend="fake-rate",
     )
     assert heard[0][0][0] == pytest.approx(2)
+
+
+@pytest.mark.parametrize("load", [_as_a_file, _decoded])
+def test_a_64_bit_waveform_is_refused_not_silenced(monkeypatch, load):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("soundfile")
+    _heard_by(monkeypatch, load)
+    mono = np.full((1600, 2), 8192, dtype="int16").sum(axis=1, dtype="int64") // 2
+    with pytest.raises(ValueError, match="int64.*astype"):
+        scribed.transcribe(mono, backend="fake-rate", sample_rate=48_000)
 
 
 @pytest.mark.parametrize("dtype", ["float32", "int16"])
