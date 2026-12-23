@@ -29,7 +29,7 @@ from typing import Any, List, Optional, Union
 
 from scribed.base import Segment, TimeSpan, Transcript, Word
 from scribed.translation import make_kwargs_translator
-from scribed.util import is_public_url, is_url
+from scribed.util import classify_input, is_public_url, is_url, load_audio_bytes
 
 __all__ = [
     "BaseTranscriberAdapter",
@@ -76,12 +76,24 @@ class BaseTranscriberAdapter:
     def transcribe(self, audio, *, remote_fetch: bool = True, **kwargs) -> Transcript:
         """Transcribe ``audio``; kwargs are translated to the engine's own.
 
+        A numpy waveform is taken to be at 16 kHz; pass ``sample_rate=`` when it is
+        not. The engine is then given a WAV that carries the rate. One whose
+        ``param_map`` declares ``sample_rate``, or that has none, gets the array and
+        the rate as they are.
+
         An ``http(s)`` address given to a backend that can fetch it itself (capability
         ``remote_fetch``) is handed to the service as is: nothing is downloaded here.
         Pass ``remote_fetch=False`` to download it first (an address the service
         cannot reach, such as a private one); backends without the capability
         always download first.
         """
+        if (
+            self._translate
+            and self.config["param_map"].get("sample_rate") is None
+            and kwargs.get("sample_rate") is not None
+            and classify_input(audio) == "numpy"
+        ):
+            audio = load_audio_bytes(audio, sample_rate=int(kwargs.pop("sample_rate")))
         native = self._translate(**kwargs) if self._translate else dict(kwargs)
         if (
             remote_fetch

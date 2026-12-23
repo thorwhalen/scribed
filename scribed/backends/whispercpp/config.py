@@ -35,6 +35,7 @@ BACKEND_CONFIG = {
         "model": {
             "native_name": "model"
         },  # popped in _transcribe (model-construction arg)
+        "sample_rate": {"native_name": "sample_rate"},  # resampled in _transcribe
         "word_timestamps": None,  # whisper.cpp has no per-word timestamps by default
         "diarize": None,  # not supported (tinydiarize only; out of scope here)
     },

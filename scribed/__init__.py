@@ -157,7 +157,7 @@ def transcribe(audio: AudioInput, *, backend: str = None, **kwargs) -> Transcrip
 
     Args:
         audio: A path, ``http(s)`` URL, ``bytes``, file-like object, or numpy
-            waveform.
+            waveform (at 16 kHz, unless you pass its ``sample_rate=``).
         backend: Backend id (see :func:`list_backends`). Defaults to the first
             *installed* **local** backend (see :func:`get_default_backend`); a
             remote service is never picked implicitly, name it here.

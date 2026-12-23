@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
@@ -132,9 +133,12 @@ def parse_timestamp(value: str) -> float:
 
 
 def read_transcript(
-    source: Union[str, Path], *, fmt: Optional[str] = None
+    source: Union[str, os.PathLike], *, fmt: Optional[str] = None
 ) -> Transcript:
     """Read ``source`` (a path to a transcript file, or the transcript text itself).
+
+    A path object, or one line that ends like a transcript file's name
+    (``take1.srt``), must name a file that exists: ``FileNotFoundError`` otherwise.
 
     ``fmt`` (one of :data:`FORMATS`) overrides detection. The result's ``backend``
     is ``"file:<fmt>"``.
@@ -165,20 +169,42 @@ def read_transcript(
 # --- helpers ----------------------------------------------------------------------
 
 
-def _load(source: Union[str, Path]) -> Tuple[str, str]:
-    """``(text, suffix)``: read ``source`` if it names a file, else it is the text."""
-    path = (
-        Path(source)
-        if isinstance(source, (str, Path)) and len(str(source)) < _MAX_PATH_LEN
-        else None
+def _names_a_file(text: str) -> bool:
+    """Does ``text`` read as the name of a transcript file, whether or not it exists?
+
+    >>> _names_a_file("my take.srt"), _names_a_file("carl: Hi.")
+    (True, False)
+    >>> _names_a_file("carl: open notes.txt\\n")  # a line of text ends with a newline
+    False
+    """
+    return (
+        len(text) < _MAX_PATH_LEN
+        and "\n" not in text
+        and "\r" not in text
+        and text.strip().lower().endswith(tuple(_SUFFIX_FORMATS))
     )
-    try:
-        is_file = path is not None and path.is_file()
-    except OSError:  # e.g. text with a NUL or an over-long component
-        is_file = False
-    if is_file:
-        return path.read_text(encoding="utf-8-sig"), path.suffix
-    return str(source), ""
+
+
+def _load(source: Union[str, os.PathLike]) -> Tuple[str, str]:
+    """``(text, suffix)``: read ``source`` if it names a file, else it is the text."""
+    if isinstance(source, os.PathLike):
+        path = Path(source)
+        if not path.is_file():
+            raise FileNotFoundError(f"No transcript file {str(path)!r}")
+    else:
+        path = Path(source) if len(source) < _MAX_PATH_LEN else None
+        try:
+            is_file = path is not None and path.is_file()
+        except (OSError, ValueError):  # text with a NUL or an over-long component
+            is_file = False
+        if not is_file:
+            if _names_a_file(source):
+                raise FileNotFoundError(
+                    f"No transcript file {source!r} (if this is the transcript "
+                    "itself, end the line with a newline)"
+                )
+            return source, ""
+    return path.read_text(encoding="utf-8-sig"), path.suffix
 
 
 def _to_segment(row: _Row) -> Segment:
