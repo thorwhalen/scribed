@@ -246,3 +246,16 @@ def test_file_to_stream_reads_encoded_audio(tmp_path, kind):
     assert source.sample_rate == 48_000
     assert sum(len(c) for c in chunks) == 24_000
     assert all(c.ndim == 1 for c in chunks)
+
+
+def test_file_to_stream_needs_the_rate_of_anything_array_like():
+    class Tensor:
+        """Like a torch tensor: not an array, but it converts to one."""
+
+        def __array__(self, dtype=None, copy=None):
+            return np.zeros(4_800, dtype="float32")
+
+    with pytest.raises(ValueError, match="sample_rate is required"):
+        file_to_stream(Tensor())
+    source = file_to_stream(Tensor(), sample_rate=48_000)
+    assert source.sample_rate == 48_000 and len(source.mono) == 4_800
