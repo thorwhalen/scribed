@@ -42,3 +42,17 @@ def test_assemblyai_without_speakers_has_times_and_subtitles(monkeypatch):
 
 def test_assemblyai_with_no_words_stays_untimed(monkeypatch):
     assert _assemblyai_reply(monkeypatch, None).segments[0].span is None
+
+
+def test_one_untimed_word_does_not_untime_the_segment(monkeypatch):
+    words = [_aai_word("hello", 0, 900), _aai_word("there", None, None)]
+    assert _assemblyai_reply(monkeypatch, words).segments[0].span == TimeSpan(0, 900)
+
+
+def test_make_segment_spans_its_words_only_without_times():
+    from scribed.make_backend import make_segment, make_word
+
+    words = [make_word("a", start=1, end=2), make_word("b", start=2, end=3.5)]
+    assert make_segment("a b", words=words).span == TimeSpan(1000, 3500)
+    assert make_segment("a b", start=0, end=9, words=words).span == TimeSpan(0, 9000)
+    assert make_segment("a b", words=[make_word("a")]).span is None

@@ -103,14 +103,7 @@ class Adapter(BaseTranscriberAdapter):
                 )
                 for w in (getattr(t, "words", None) or [])
             ]
-            segments = [
-                make_segment(
-                    t.text or "",
-                    start=words[0].start if words else None,
-                    end=words[-1].end if words else None,
-                    words=words,
-                )
-            ]
+            segments = [make_segment(t.text or "", words=words)]
 
         return Transcript.from_segments(
             segments,
