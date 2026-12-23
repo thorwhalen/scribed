@@ -743,6 +743,10 @@ def who_said_what(
     if turns is not None and hints:
         warnings.warn("Speaker hints are ignored when turns are given", stacklevel=2)
     needs_wav = turns is None or identify is not None
+    if transcript is not None and not isinstance(transcript, Transcript):
+        transcript = Transcript.parse(
+            transcript
+        )  # a bad path fails before the long part
     wav_context = (
         mono_16k_wav(audio, sample_rate=sample_rate) if needs_wav else nullcontext()
     )
@@ -759,8 +763,6 @@ def who_said_what(
         if sample_rate is not None:
             transcribe_options.setdefault("sample_rate", sample_rate)
         transcript = scribed.transcribe(audio, **transcribe_options)
-    elif not isinstance(transcript, Transcript):
-        transcript = Transcript.parse(transcript)
     out = assign_speakers(transcript, turns, identities, **dict(assign_options or {}))
     return out.with_meta(turns=[[t.start, t.end, t.cluster] for t in turns])
 

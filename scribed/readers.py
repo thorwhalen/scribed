@@ -136,6 +136,9 @@ def read_transcript(
 ) -> Transcript:
     """Read ``source`` (a path to a transcript file, or the transcript text itself).
 
+    A :class:`~pathlib.Path`, or one line that ends like a transcript file's name
+    (``take1.srt``), must name a file that exists: ``FileNotFoundError`` otherwise.
+
     ``fmt`` (one of :data:`FORMATS`) overrides detection. The result's ``backend``
     is ``"file:<fmt>"``.
 
@@ -165,6 +168,20 @@ def read_transcript(
 # --- helpers ----------------------------------------------------------------------
 
 
+def _names_a_file(source: Union[str, Path]) -> bool:
+    """Is ``source`` meant as a file name, whether or not the file exists?
+
+    >>> [_names_a_file(s) for s in (Path("take1"), "my take.srt", "carl: Hi.")]
+    [True, True, False]
+    >>> _names_a_file("carl: open notes.txt\\n")  # a line of text ends with a newline
+    False
+    """
+    if isinstance(source, Path):
+        return True
+    text = str(source)
+    return "\n" not in text and text.lower().endswith(tuple(_SUFFIX_FORMATS))
+
+
 def _load(source: Union[str, Path]) -> Tuple[str, str]:
     """``(text, suffix)``: read ``source`` if it names a file, else it is the text."""
     path = (
@@ -178,6 +195,13 @@ def _load(source: Union[str, Path]) -> Tuple[str, str]:
         is_file = False
     if is_file:
         return path.read_text(encoding="utf-8-sig"), path.suffix
+    if _names_a_file(source):
+        hint = (
+            ""
+            if isinstance(source, Path)
+            else " (if this is the transcript itself, end the line with a newline)"
+        )
+        raise FileNotFoundError(f"No transcript file {str(source)!r}{hint}")
     return str(source), ""
 
 
