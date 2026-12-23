@@ -71,6 +71,9 @@ Which of [`FORMATS`](#scribed.readers.FORMATS) `text` is: by file suffix first, 
 
 Read `source` (a path to a transcript file, or the transcript text itself).
 
+A path object, or one line that ends like a transcript file’s name
+(`take1.srt`), must name a file that exists: `FileNotFoundError` otherwise.
+
 `fmt` (one of [`FORMATS`](#scribed.readers.FORMATS)) overrides detection. The result’s `backend`
 is `"file:<fmt>"`.
 

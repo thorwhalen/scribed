@@ -1,4 +1,4 @@
-> built 2026-12-23 12:03 UTC from 0a476ef (main) · scribed 0.0.31. Details: build_info.json
+> built 2026-12-23 12:05 UTC from cb2df38 (main) · scribed 0.0.32. Details: build_info.json
 
 # index.html.md
 
@@ -412,6 +412,11 @@ streaming recognizer) and implements `_stream_native()`. When `False`
 #### transcribe(audio, `*`, remote_fetch=True, \*\*kwargs)
 
 Transcribe `audio`; kwargs are translated to the engine’s own.
+
+A numpy waveform is taken to be at 16 kHz; pass `sample_rate=` when it is
+not. The engine is then given a WAV that carries the rate. One whose
+`param_map` declares `sample_rate`, or that has none, gets the array and
+the rate as they are.
 
 An `http(s)` address given to a backend that can fetch it itself (capability
 `remote_fetch`) is handed to the service as is: nothing is downloaded here.
@@ -991,6 +996,9 @@ Build a normalized [`Word`](_autosummary/scribed.base.html.md#scribed.base.Word)
 
 Read `source` (a path to a transcript file, or the transcript text itself).
 
+A path object, or one line that ends like a transcript file’s name
+(`take1.srt`), must name a file that exists: `FileNotFoundError` otherwise.
+
 `fmt` (one of `FORMATS`) overrides detection. The result’s `backend`
 is `"file:<fmt>"`.
 
@@ -1071,7 +1079,7 @@ Transcribe audio with any backend, returning a normalized result.
 
 * **Parameters:**
   * **audio** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), Path, [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes), BinaryIO, NDArray]) – A path, `http(s)` URL, `bytes`, file-like object, or numpy
-    waveform.
+    waveform (at 16 kHz, unless you pass its `sample_rate=`).
   * **backend** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Backend id (see [`list_backends()`](_autosummary/scribed.html.md#scribed.list_backends)). Defaults to the first
     *installed* **local** backend (see [`get_default_backend()`](_autosummary/scribed.html.md#scribed.get_default_backend)); a
     remote service is never picked implicitly, name it here.
@@ -3058,6 +3066,11 @@ streaming recognizer) and implements `_stream_native()`. When `False`
 
 Transcribe `audio`; kwargs are translated to the engine’s own.
 
+A numpy waveform is taken to be at 16 kHz; pass `sample_rate=` when it is
+not. The engine is then given a WAV that carries the rate. One whose
+`param_map` declares `sample_rate`, or that has none, gets the array and
+the rate as they are.
+
 An `http(s)` address given to a backend that can fetch it itself (capability
 `remote_fetch`) is handed to the service as is: nothing is downloaded here.
 Pass `remote_fetch=False` to download it first (an address the service
@@ -3243,6 +3256,9 @@ Which of [`FORMATS`](_autosummary/scribed.readers.html.md#scribed.readers.FORMAT
 ### scribed.readers.read_transcript(source, `*`, fmt=None)
 
 Read `source` (a path to a transcript file, or the transcript text itself).
+
+A path object, or one line that ends like a transcript file’s name
+(`take1.srt`), must name a file that exists: `FileNotFoundError` otherwise.
 
 `fmt` (one of [`FORMATS`](_autosummary/scribed.readers.html.md#scribed.readers.FORMATS)) overrides detection. The result’s `backend`
 is `"file:<fmt>"`.
@@ -4158,16 +4174,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 12:03 UTC** from commit 0a476ef on branch main, for **scribed 0.0.31** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:05 UTC** from commit cb2df38 on branch main, for **scribed 0.0.32** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.32) is behind the latest release on PyPI (0.0.33): `pip install scribed` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0a476ef09dae60e43c9512f656a64f866e2208b1 |
+| Commit              | cb2df382d557984bc8f6c3c19c4c18333ad922a9 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -4178,9 +4196,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 51327134264                                                                   |
+| Run          | 51327667736                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0a476ef09dae60e43c9512f656a64f866e2208b1 (in the history of the built commit) |
+| Event commit | cb2df382d557984bc8f6c3c19c4c18333ad922a9 (in the history of the built commit) |
 
 ## Tools
 
@@ -4205,13 +4223,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.31, the same as the documented version.
+Latest release: 0.0.33, newer than the documented version (0.0.32).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 0a476ef09dae60e43c9512f656a64f866e2208b1
+git checkout cb2df382d557984bc8f6c3c19c4c18333ad922a9
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

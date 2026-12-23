@@ -209,6 +209,8 @@ downstream code can tell it from an ASR result. No dependencies.</p>
 <dt class="sig sig-object py" id="scribed.readers.read_transcript">
 <span class="sig-prename descclassname"><span class="pre">scribed.readers.</span></span><span class="sig-name descname"><span class="pre">read_transcript</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scribed/readers.html#read_transcript"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#scribed.readers.read_transcript" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#scribed.readers.read_transcript'">¶</a></dt>
 <dd><p>Read <code class="docutils literal notranslate"><span class="pre">source</span></code> (a path to a transcript file, or the transcript text itself).</p>
+<p>A path object, or one line that ends like a transcript file’s name
+(<code class="docutils literal notranslate"><span class="pre">take1.srt</span></code>), must name a file that exists: <code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code> otherwise.</p>
 <p><code class="docutils literal notranslate"><span class="pre">fmt</span></code> (one of <a class="reference internal" href="#scribed.readers.FORMATS" title="scribed.readers.FORMATS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FORMATS</span></code></a>) overrides detection. The result’s <code class="docutils literal notranslate"><span class="pre">backend</span></code>
 is <code class="docutils literal notranslate"><span class="pre">"file:&lt;fmt&gt;"</span></code>.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">read_transcript</span><span class="p">(</span><span class="s2">"carl: Hello.</span><span class="se">\n</span><span class="s2">ned: Hi."</span><span class="p">)</span>
@@ -243,7 +245,7 @@ is <code class="docutils literal notranslate"><span class="pre">"file:&lt;fmt&gt
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
+<script src="../_static/documentation_options.js?v=f2234cd1"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

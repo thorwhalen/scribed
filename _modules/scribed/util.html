@@ -324,107 +324,112 @@
 </span><span id="line-133">    <span class="p">)</span>
 </span><span id="line-134">    <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
 </span><span id="line-135">
-</span><span id="line-136">    <span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
-</span><span id="line-137">    <span class="n">sf</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"WAV"</span><span class="p">)</span>
-</span><span id="line-138">    <span class="k">return</span> <span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
-</span><span id="line-139">
-</span><span id="line-140">
+</span><span id="line-136">    <span class="kn">from</span><span class="w"> </span><span class="nn">scribed.audio</span><span class="w"> </span><span class="kn">import</span> <span class="n">float_samples</span>
+</span><span id="line-137">
+</span><span id="line-138">    <span class="c1"># int16 is what a WAV holds; soundfile refuses or misreads some other dtypes.</span>
+</span><span id="line-139">    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"int16"</span><span class="p">:</span>
+</span><span id="line-140">        <span class="n">waveform</span> <span class="o">=</span> <span class="n">float_samples</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span>
+</span><span id="line-141">    <span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+</span><span id="line-142">    <span class="n">sf</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"WAV"</span><span class="p">)</span>
+</span><span id="line-143">    <span class="k">return</span> <span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
+</span><span id="line-144">
+</span><span id="line-145">
 <div class="viewcode-block" id="load_audio_bytes">
 <a class="viewcode-back" href="../../_autosummary/scribed.util.html#scribed.util.load_audio_bytes">[docs]</a>
-</span><span id="line-141"><span class="k">def</span><span class="w"> </span><span class="nf">load_audio_bytes</span><span class="p">(</span>
-</span><span id="line-142">    <span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span>
-</span><span id="line-143"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-</span><span id="line-144"><span class="w">    </span><span class="sd">"""Return encoded audio ``bytes`` for any supported input.</span>
-</span><span id="line-145">
-</span><span id="line-146"><span class="sd">    Pass-through for ``bytes``; reads files and file objects; fetches URLs;</span>
-</span><span id="line-147"><span class="sd">    encodes numpy waveforms as WAV (at ``sample_rate``).</span>
-</span><span id="line-148"><span class="sd">    """</span>
-</span><span id="line-149">    <span class="n">kind</span> <span class="o">=</span> <span class="n">classify_input</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span>
-</span><span id="line-150">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"bytes"</span><span class="p">:</span>
-</span><span id="line-151">        <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span>
-</span><span id="line-152">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"path"</span><span class="p">:</span>
-</span><span id="line-153">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">audio</span><span class="p">))</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
-</span><span id="line-154">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"url"</span><span class="p">:</span>
-</span><span id="line-155">        <span class="k">return</span> <span class="n">_fetch_url</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span>
-</span><span id="line-156">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"file"</span><span class="p">:</span>
-</span><span id="line-157">        <span class="n">data</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-</span><span id="line-158">        <span class="k">return</span> <span class="n">data</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-</span><span id="line-159">    <span class="c1"># numpy -&gt; encode in-memory</span>
-</span><span id="line-160">    <span class="k">return</span> <span class="n">_encode_wav</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">)</span></div>
+</span><span id="line-146"><span class="k">def</span><span class="w"> </span><span class="nf">load_audio_bytes</span><span class="p">(</span>
+</span><span id="line-147">    <span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span>
+</span><span id="line-148"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span id="line-149"><span class="w">    </span><span class="sd">"""Return encoded audio ``bytes`` for any supported input.</span>
+</span><span id="line-150">
+</span><span id="line-151"><span class="sd">    Pass-through for ``bytes``; reads files and file objects; fetches URLs;</span>
+</span><span id="line-152"><span class="sd">    encodes numpy waveforms as WAV (at ``sample_rate``).</span>
+</span><span id="line-153"><span class="sd">    """</span>
+</span><span id="line-154">    <span class="n">kind</span> <span class="o">=</span> <span class="n">classify_input</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span>
+</span><span id="line-155">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"bytes"</span><span class="p">:</span>
+</span><span id="line-156">        <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span>
+</span><span id="line-157">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"path"</span><span class="p">:</span>
+</span><span id="line-158">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">audio</span><span class="p">))</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+</span><span id="line-159">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"url"</span><span class="p">:</span>
+</span><span id="line-160">        <span class="k">return</span> <span class="n">_fetch_url</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span>
+</span><span id="line-161">    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"file"</span><span class="p">:</span>
+</span><span id="line-162">        <span class="n">data</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+</span><span id="line-163">        <span class="k">return</span> <span class="n">data</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span id="line-164">    <span class="c1"># numpy -&gt; encode in-memory</span>
+</span><span id="line-165">    <span class="k">return</span> <span class="n">_encode_wav</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">)</span></div>
 
-</span><span id="line-161">
-</span><span id="line-162">
+</span><span id="line-166">
+</span><span id="line-167">
 <div class="viewcode-block" id="ensure_file_path">
 <a class="viewcode-back" href="../../_autosummary/scribed.util.html#scribed.util.ensure_file_path">[docs]</a>
-</span><span id="line-163"><span class="k">def</span><span class="w"> </span><span class="nf">ensure_file_path</span><span class="p">(</span>
-</span><span id="line-164">    <span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".wav"</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span>
-</span><span id="line-165"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
-</span><span id="line-166"><span class="w">    </span><span class="sd">"""Return ``(path, is_temp)`` for any supported input.</span>
-</span><span id="line-167">
-</span><span id="line-168"><span class="sd">    Existing on-disk paths are returned untouched (``is_temp=False``). In-memory</span>
-</span><span id="line-169"><span class="sd">    inputs (bytes/URL/file/numpy) are written to a temp file (``is_temp=True``);</span>
-</span><span id="line-170"><span class="sd">    the caller is responsible for cleanup (use :func:`cleanup_temp`, or prefer</span>
-</span><span id="line-171"><span class="sd">    the :func:`audio_path` context manager).</span>
-</span><span id="line-172"><span class="sd">    """</span>
-</span><span id="line-173">    <span class="k">if</span> <span class="n">classify_input</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"path"</span><span class="p">:</span>
-</span><span id="line-174">        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">audio</span><span class="p">),</span> <span class="kc">False</span>
-</span><span id="line-175">    <span class="n">data</span> <span class="o">=</span> <span class="n">load_audio_bytes</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span>
-</span><span id="line-176">    <span class="n">fd</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span><span class="n">suffix</span><span class="o">=</span><span class="n">suffix</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"scribed_"</span><span class="p">)</span>
-</span><span id="line-177">    <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span id="line-178">        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-</span><span id="line-179">    <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">True</span></div>
+</span><span id="line-168"><span class="k">def</span><span class="w"> </span><span class="nf">ensure_file_path</span><span class="p">(</span>
+</span><span id="line-169">    <span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".wav"</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span>
+</span><span id="line-170"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
+</span><span id="line-171"><span class="w">    </span><span class="sd">"""Return ``(path, is_temp)`` for any supported input.</span>
+</span><span id="line-172">
+</span><span id="line-173"><span class="sd">    Existing on-disk paths are returned untouched (``is_temp=False``). In-memory</span>
+</span><span id="line-174"><span class="sd">    inputs (bytes/URL/file/numpy) are written to a temp file (``is_temp=True``);</span>
+</span><span id="line-175"><span class="sd">    the caller is responsible for cleanup (use :func:`cleanup_temp`, or prefer</span>
+</span><span id="line-176"><span class="sd">    the :func:`audio_path` context manager).</span>
+</span><span id="line-177"><span class="sd">    """</span>
+</span><span id="line-178">    <span class="k">if</span> <span class="n">classify_input</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"path"</span><span class="p">:</span>
+</span><span id="line-179">        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">audio</span><span class="p">),</span> <span class="kc">False</span>
+</span><span id="line-180">    <span class="n">data</span> <span class="o">=</span> <span class="n">load_audio_bytes</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span>
+</span><span id="line-181">    <span class="n">fd</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span><span class="n">suffix</span><span class="o">=</span><span class="n">suffix</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"scribed_"</span><span class="p">)</span>
+</span><span id="line-182">    <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span id="line-183">        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span id="line-184">    <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">True</span></div>
 
-</span><span id="line-180">
-</span><span id="line-181">
+</span><span id="line-185">
+</span><span id="line-186">
 <div class="viewcode-block" id="cleanup_temp">
 <a class="viewcode-back" href="../../_autosummary/scribed.util.html#scribed.util.cleanup_temp">[docs]</a>
-</span><span id="line-182"><span class="k">def</span><span class="w"> </span><span class="nf">cleanup_temp</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">is_temp</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-183"><span class="w">    </span><span class="sd">"""Delete ``path`` iff ``is_temp`` (the flag returned by :func:`ensure_file_path`)."""</span>
-</span><span id="line-184">    <span class="k">if</span> <span class="n">is_temp</span><span class="p">:</span>
-</span><span id="line-185">        <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
-</span><span id="line-186">            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
+</span><span id="line-187"><span class="k">def</span><span class="w"> </span><span class="nf">cleanup_temp</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">is_temp</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-188"><span class="w">    </span><span class="sd">"""Delete ``path`` iff ``is_temp`` (the flag returned by :func:`ensure_file_path`)."""</span>
+</span><span id="line-189">    <span class="k">if</span> <span class="n">is_temp</span><span class="p">:</span>
+</span><span id="line-190">        <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+</span><span id="line-191">            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
 
-</span><span id="line-187">
-</span><span id="line-188">
+</span><span id="line-192">
+</span><span id="line-193">
 <div class="viewcode-block" id="audio_path">
 <a class="viewcode-back" href="../../_autosummary/scribed.util.html#scribed.util.audio_path">[docs]</a>
-</span><span id="line-189"><span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
-</span><span id="line-190"><span class="k">def</span><span class="w"> </span><span class="nf">audio_path</span><span class="p">(</span><span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".wav"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="line-191"><span class="w">    </span><span class="sd">"""Context manager yielding a filesystem path for ``audio``, cleaning up temps.</span>
-</span><span id="line-192">
-</span><span id="line-193"><span class="sd">    Example::</span>
-</span><span id="line-194">
-</span><span id="line-195"><span class="sd">        with audio_path(raw_bytes) as p:</span>
-</span><span id="line-196"><span class="sd">            segments = model.transcribe(p)</span>
-</span><span id="line-197"><span class="sd">    """</span>
-</span><span id="line-198">    <span class="n">path</span><span class="p">,</span> <span class="n">is_temp</span> <span class="o">=</span> <span class="n">ensure_file_path</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="n">suffix</span><span class="p">)</span>
-</span><span id="line-199">    <span class="k">try</span><span class="p">:</span>
-</span><span id="line-200">        <span class="k">yield</span> <span class="n">path</span>
-</span><span id="line-201">    <span class="k">finally</span><span class="p">:</span>
-</span><span id="line-202">        <span class="n">cleanup_temp</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">is_temp</span><span class="p">)</span></div>
+</span><span id="line-194"><span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+</span><span id="line-195"><span class="k">def</span><span class="w"> </span><span class="nf">audio_path</span><span class="p">(</span><span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".wav"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="line-196"><span class="w">    </span><span class="sd">"""Context manager yielding a filesystem path for ``audio``, cleaning up temps.</span>
+</span><span id="line-197">
+</span><span id="line-198"><span class="sd">    Example::</span>
+</span><span id="line-199">
+</span><span id="line-200"><span class="sd">        with audio_path(raw_bytes) as p:</span>
+</span><span id="line-201"><span class="sd">            segments = model.transcribe(p)</span>
+</span><span id="line-202"><span class="sd">    """</span>
+</span><span id="line-203">    <span class="n">path</span><span class="p">,</span> <span class="n">is_temp</span> <span class="o">=</span> <span class="n">ensure_file_path</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="n">suffix</span><span class="p">)</span>
+</span><span id="line-204">    <span class="k">try</span><span class="p">:</span>
+</span><span id="line-205">        <span class="k">yield</span> <span class="n">path</span>
+</span><span id="line-206">    <span class="k">finally</span><span class="p">:</span>
+</span><span id="line-207">        <span class="n">cleanup_temp</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">is_temp</span><span class="p">)</span></div>
 
-</span><span id="line-203">
-</span><span id="line-204">
+</span><span id="line-208">
+</span><span id="line-209">
 <div class="viewcode-block" id="to_waveform">
 <a class="viewcode-back" href="../../_autosummary/scribed.util.html#scribed.util.to_waveform">[docs]</a>
-</span><span id="line-205"><span class="k">def</span><span class="w"> </span><span class="nf">to_waveform</span><span class="p">(</span><span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">):</span>
-</span><span id="line-206"><span class="w">    </span><span class="sd">"""Convert any supported input into ``(numpy float32 mono, sample_rate)``.</span>
-</span><span id="line-207">
-</span><span id="line-208"><span class="sd">    Numpy input is down-mixed and paired with ``sample_rate``. Everything else</span>
-</span><span id="line-209"><span class="sd">    is decoded by :func:`scribed.audio.load_audio` (libsndfile, falling back to</span>
-</span><span id="line-210"><span class="sd">    ``ffmpeg`` for mp3/m4a/webm/opus) and down-mixed; *no* resampling is done, so</span>
-</span><span id="line-211"><span class="sd">    the returned sample rate is whatever the source had (numpy inputs excepted).</span>
-</span><span id="line-212"><span class="sd">    """</span>
-</span><span id="line-213">    <span class="c1"># check_import gives the friendly install hint before scribed.audio imports numpy.</span>
-</span><span id="line-214">    <span class="n">check_import</span><span class="p">(</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="n">install_hint</span><span class="o">=</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="n">feature</span><span class="o">=</span><span class="s2">"waveform conversion"</span><span class="p">)</span>
-</span><span id="line-215">    <span class="kn">from</span><span class="w"> </span><span class="nn">scribed.audio</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_audio</span><span class="p">,</span> <span class="n">to_mono</span>
-</span><span id="line-216">
-</span><span id="line-217">    <span class="k">if</span> <span class="n">classify_input</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"numpy"</span><span class="p">:</span>
-</span><span id="line-218">        <span class="k">return</span> <span class="n">to_mono</span><span class="p">(</span><span class="n">audio</span><span class="p">),</span> <span class="n">sample_rate</span>
-</span><span id="line-219">
-</span><span id="line-220">    <span class="k">with</span> <span class="n">audio_path</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
-</span><span id="line-221">        <span class="n">data</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">always_2d</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span id="line-222">    <span class="k">return</span> <span class="n">to_mono</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">sr</span></div>
+</span><span id="line-210"><span class="k">def</span><span class="w"> </span><span class="nf">to_waveform</span><span class="p">(</span><span class="n">audio</span><span class="p">:</span> <span class="n">AudioInput</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">):</span>
+</span><span id="line-211"><span class="w">    </span><span class="sd">"""Convert any supported input into ``(numpy float32 mono, sample_rate)``.</span>
+</span><span id="line-212">
+</span><span id="line-213"><span class="sd">    Numpy input is down-mixed and paired with ``sample_rate``. Everything else</span>
+</span><span id="line-214"><span class="sd">    is decoded by :func:`scribed.audio.load_audio` (libsndfile, falling back to</span>
+</span><span id="line-215"><span class="sd">    ``ffmpeg`` for mp3/m4a/webm/opus) and down-mixed; *no* resampling is done, so</span>
+</span><span id="line-216"><span class="sd">    the returned sample rate is whatever the source had (numpy inputs excepted).</span>
+</span><span id="line-217"><span class="sd">    """</span>
+</span><span id="line-218">    <span class="c1"># check_import gives the friendly install hint before scribed.audio imports numpy.</span>
+</span><span id="line-219">    <span class="n">check_import</span><span class="p">(</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="n">install_hint</span><span class="o">=</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="n">feature</span><span class="o">=</span><span class="s2">"waveform conversion"</span><span class="p">)</span>
+</span><span id="line-220">    <span class="kn">from</span><span class="w"> </span><span class="nn">scribed.audio</span><span class="w"> </span><span class="kn">import</span> <span class="n">float_samples</span><span class="p">,</span> <span class="n">load_audio</span><span class="p">,</span> <span class="n">to_mono</span>
+</span><span id="line-221">
+</span><span id="line-222">    <span class="k">if</span> <span class="n">classify_input</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"numpy"</span><span class="p">:</span>
+</span><span id="line-223">        <span class="k">return</span> <span class="n">to_mono</span><span class="p">(</span><span class="n">float_samples</span><span class="p">(</span><span class="n">audio</span><span class="p">)),</span> <span class="n">sample_rate</span>
+</span><span id="line-224">
+</span><span id="line-225">    <span class="k">with</span> <span class="n">audio_path</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
+</span><span id="line-226">        <span class="n">data</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">load_audio</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">always_2d</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="line-227">    <span class="k">return</span> <span class="n">to_mono</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">sr</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -439,7 +444,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=c5dbc6bb"></script>
+    <script src="../../_static/documentation_options.js?v=f2234cd1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

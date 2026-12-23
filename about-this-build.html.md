@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 12:03 UTC** from commit 0a476ef on branch main, for **scribed 0.0.31** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:05 UTC** from commit cb2df38 on branch main, for **scribed 0.0.32** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.32) is behind the latest release on PyPI (0.0.33): `pip install scribed` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0a476ef09dae60e43c9512f656a64f866e2208b1 |
+| Commit              | cb2df382d557984bc8f6c3c19c4c18333ad922a9 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/scribed                                                            |
-| Run          | 51327134264                                                                   |
+| Run          | 51327667736                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0a476ef09dae60e43c9512f656a64f866e2208b1 (in the history of the built commit) |
+| Event commit | cb2df382d557984bc8f6c3c19c4c18333ad922a9 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.31, the same as the documented version.
+Latest release: 0.0.33, newer than the documented version (0.0.32).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/scribed && cd scribed
-git checkout 0a476ef09dae60e43c9512f656a64f866e2208b1
+git checkout cb2df382d557984bc8f6c3c19c4c18333ad922a9
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -183,6 +183,11 @@ streaming recognizer) and implements `_stream_native()`. When `False`
 
 Transcribe `audio`; kwargs are translated to the engine’s own.
 
+A numpy waveform is taken to be at 16 kHz; pass `sample_rate=` when it is
+not. The engine is then given a WAV that carries the rate. One whose
+`param_map` declares `sample_rate`, or that has none, gets the array and
+the rate as they are.
+
 An `http(s)` address given to a backend that can fetch it itself (capability
 `remote_fetch`) is handed to the service as is: nothing is downloaded here.
 Pass `remote_fetch=False` to download it first (an address the service
@@ -761,6 +766,9 @@ Build a normalized [`Word`](scribed.base.html.md#scribed.base.Word).
 
 Read `source` (a path to a transcript file, or the transcript text itself).
 
+A path object, or one line that ends like a transcript file’s name
+(`take1.srt`), must name a file that exists: `FileNotFoundError` otherwise.
+
 `fmt` (one of `FORMATS`) overrides detection. The result’s `backend`
 is `"file:<fmt>"`.
 
@@ -841,7 +849,7 @@ Transcribe audio with any backend, returning a normalized result.
 
 * **Parameters:**
   * **audio** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), Path, [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes), BinaryIO, NDArray]) – A path, `http(s)` URL, `bytes`, file-like object, or numpy
-    waveform.
+    waveform (at 16 kHz, unless you pass its `sample_rate=`).
   * **backend** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Backend id (see [`list_backends()`](#scribed.list_backends)). Defaults to the first
     *installed* **local** backend (see [`get_default_backend()`](#scribed.get_default_backend)); a
     remote service is never picked implicitly, name it here.

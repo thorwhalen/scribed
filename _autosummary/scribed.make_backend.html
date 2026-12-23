@@ -238,6 +238,10 @@ streaming recognizer) and implements <code class="xref py py-meth docutils liter
 <dt class="sig sig-object py" id="scribed.make_backend.BaseTranscriberAdapter.transcribe">
 <span class="sig-name descname"><span class="pre">transcribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">audio</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_fetch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scribed/make_backend.html#BaseTranscriberAdapter.transcribe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#scribed.make_backend.BaseTranscriberAdapter.transcribe" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#scribed.make_backend.BaseTranscriberAdapter.transcribe'">¶</a></dt>
 <dd><p>Transcribe <code class="docutils literal notranslate"><span class="pre">audio</span></code>; kwargs are translated to the engine’s own.</p>
+<p>A numpy waveform is taken to be at 16 kHz; pass <code class="docutils literal notranslate"><span class="pre">sample_rate=</span></code> when it is
+not. The engine is then given a WAV that carries the rate. One whose
+<code class="docutils literal notranslate"><span class="pre">param_map</span></code> declares <code class="docutils literal notranslate"><span class="pre">sample_rate</span></code>, or that has none, gets the array and
+the rate as they are.</p>
 <p>An <code class="docutils literal notranslate"><span class="pre">http(s)</span></code> address given to a backend that can fetch it itself (capability
 <code class="docutils literal notranslate"><span class="pre">remote_fetch</span></code>) is handed to the service as is: nothing is downloaded here.
 Pass <code class="docutils literal notranslate"><span class="pre">remote_fetch=False</span></code> to download it first (an address the service
@@ -401,7 +405,7 @@ With <code class="docutils literal notranslate"><span class="pre">expect_text</s
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
+<script src="../_static/documentation_options.js?v=f2234cd1"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

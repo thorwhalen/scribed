@@ -966,175 +966,177 @@
 </span><span id="line-743">    <span class="k">if</span> <span class="n">turns</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">hints</span><span class="p">:</span>
 </span><span id="line-744">        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"Speaker hints are ignored when turns are given"</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </span><span id="line-745">    <span class="n">needs_wav</span> <span class="o">=</span> <span class="n">turns</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">identify</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-746">    <span class="n">wav_context</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-747">        <span class="n">mono_16k_wav</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span> <span class="k">if</span> <span class="n">needs_wav</span> <span class="k">else</span> <span class="n">nullcontext</span><span class="p">()</span>
-</span><span id="line-748">    <span class="p">)</span>
-</span><span id="line-749">    <span class="k">with</span> <span class="n">wav_context</span> <span class="k">as</span> <span class="n">wav</span><span class="p">:</span>
-</span><span id="line-750">        <span class="k">if</span> <span class="n">turns</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-751">            <span class="n">turns</span> <span class="o">=</span> <span class="p">(</span><span class="n">diarizer</span> <span class="ow">or</span> <span class="n">pyannote_diarizer</span><span class="p">())(</span><span class="n">wav</span><span class="p">,</span> <span class="o">**</span><span class="n">hints</span><span class="p">)</span>
-</span><span id="line-752">        <span class="n">turns</span> <span class="o">=</span> <span class="n">as_turns</span><span class="p">(</span><span class="n">turns</span><span class="p">)</span>
-</span><span id="line-753">        <span class="n">identities</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">identify</span> <span class="ow">or</span> <span class="n">letter_labels</span><span class="p">)(</span><span class="n">wav</span><span class="p">,</span> <span class="n">turns</span><span class="p">))</span>
-</span><span id="line-754">    <span class="n">identities</span> <span class="o">=</span> <span class="n">apply_labels</span><span class="p">(</span><span class="n">complete_identities</span><span class="p">(</span><span class="n">identities</span><span class="p">,</span> <span class="n">turns</span><span class="p">),</span> <span class="n">labels</span><span class="p">)</span>
-</span><span id="line-755">    <span class="k">if</span> <span class="n">transcript</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-756">        <span class="kn">import</span><span class="w"> </span><span class="nn">scribed</span>
-</span><span id="line-757">
-</span><span id="line-758">        <span class="n">transcribe_options</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"word_timestamps"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
-</span><span id="line-759">        <span class="k">if</span> <span class="n">sample_rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-760">            <span class="n">transcribe_options</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"sample_rate"</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">)</span>
-</span><span id="line-761">        <span class="n">transcript</span> <span class="o">=</span> <span class="n">scribed</span><span class="o">.</span><span class="n">transcribe</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="o">**</span><span class="n">transcribe_options</span><span class="p">)</span>
-</span><span id="line-762">    <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">transcript</span><span class="p">,</span> <span class="n">Transcript</span><span class="p">):</span>
-</span><span id="line-763">        <span class="n">transcript</span> <span class="o">=</span> <span class="n">Transcript</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span>
-</span><span id="line-764">    <span class="n">out</span> <span class="o">=</span> <span class="n">assign_speakers</span><span class="p">(</span><span class="n">transcript</span><span class="p">,</span> <span class="n">turns</span><span class="p">,</span> <span class="n">identities</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="n">assign_options</span> <span class="ow">or</span> <span class="p">{}))</span>
-</span><span id="line-765">    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">with_meta</span><span class="p">(</span><span class="n">turns</span><span class="o">=</span><span class="p">[[</span><span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">cluster</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">turns</span><span class="p">])</span></div>
+</span><span id="line-746">    <span class="k">if</span> <span class="n">transcript</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">transcript</span><span class="p">,</span> <span class="n">Transcript</span><span class="p">):</span>
+</span><span id="line-747">        <span class="n">transcript</span> <span class="o">=</span> <span class="n">Transcript</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span>
+</span><span id="line-748">            <span class="n">transcript</span>
+</span><span id="line-749">        <span class="p">)</span>  <span class="c1"># a bad path fails before the long part</span>
+</span><span id="line-750">    <span class="n">wav_context</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-751">        <span class="n">mono_16k_wav</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span> <span class="k">if</span> <span class="n">needs_wav</span> <span class="k">else</span> <span class="n">nullcontext</span><span class="p">()</span>
+</span><span id="line-752">    <span class="p">)</span>
+</span><span id="line-753">    <span class="k">with</span> <span class="n">wav_context</span> <span class="k">as</span> <span class="n">wav</span><span class="p">:</span>
+</span><span id="line-754">        <span class="k">if</span> <span class="n">turns</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-755">            <span class="n">turns</span> <span class="o">=</span> <span class="p">(</span><span class="n">diarizer</span> <span class="ow">or</span> <span class="n">pyannote_diarizer</span><span class="p">())(</span><span class="n">wav</span><span class="p">,</span> <span class="o">**</span><span class="n">hints</span><span class="p">)</span>
+</span><span id="line-756">        <span class="n">turns</span> <span class="o">=</span> <span class="n">as_turns</span><span class="p">(</span><span class="n">turns</span><span class="p">)</span>
+</span><span id="line-757">        <span class="n">identities</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">identify</span> <span class="ow">or</span> <span class="n">letter_labels</span><span class="p">)(</span><span class="n">wav</span><span class="p">,</span> <span class="n">turns</span><span class="p">))</span>
+</span><span id="line-758">    <span class="n">identities</span> <span class="o">=</span> <span class="n">apply_labels</span><span class="p">(</span><span class="n">complete_identities</span><span class="p">(</span><span class="n">identities</span><span class="p">,</span> <span class="n">turns</span><span class="p">),</span> <span class="n">labels</span><span class="p">)</span>
+</span><span id="line-759">    <span class="k">if</span> <span class="n">transcript</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-760">        <span class="kn">import</span><span class="w"> </span><span class="nn">scribed</span>
+</span><span id="line-761">
+</span><span id="line-762">        <span class="n">transcribe_options</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"word_timestamps"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+</span><span id="line-763">        <span class="k">if</span> <span class="n">sample_rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-764">            <span class="n">transcribe_options</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"sample_rate"</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">)</span>
+</span><span id="line-765">        <span class="n">transcript</span> <span class="o">=</span> <span class="n">scribed</span><span class="o">.</span><span class="n">transcribe</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="o">**</span><span class="n">transcribe_options</span><span class="p">)</span>
+</span><span id="line-766">    <span class="n">out</span> <span class="o">=</span> <span class="n">assign_speakers</span><span class="p">(</span><span class="n">transcript</span><span class="p">,</span> <span class="n">turns</span><span class="p">,</span> <span class="n">identities</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="n">assign_options</span> <span class="ow">or</span> <span class="p">{}))</span>
+</span><span id="line-767">    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">with_meta</span><span class="p">(</span><span class="n">turns</span><span class="o">=</span><span class="p">[[</span><span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">cluster</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">turns</span><span class="p">])</span></div>
 
-</span><span id="line-766">
-</span><span id="line-767">
+</span><span id="line-768">
+</span><span id="line-769">
 <div class="viewcode-block" id="resolve_identify">
 <a class="viewcode-back" href="../../_autosummary/scribed.diarize.html#scribed.resolve_identify">[docs]</a>
-</span><span id="line-768"><span class="k">def</span><span class="w"> </span><span class="nf">resolve_identify</span><span class="p">(</span>
-</span><span id="line-769">    <span class="n">ref</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Identify</span><span class="p">],</span> <span class="o">**</span><span class="n">factory_kwargs</span>
-</span><span id="line-770"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Identify</span><span class="p">]:</span>
-</span><span id="line-771"><span class="w">    </span><span class="sd">"""An ``identify`` from a ``"module:factory"`` reference (called with ``factory_kwargs``).</span>
-</span><span id="line-772">
-</span><span id="line-773"><span class="sd">    Lets a command line name an identifier that lives in another package without this</span>
-</span><span id="line-774"><span class="sd">    one importing it: ``"voxy.voiceprints:identifier"``. A callable is returned as is.</span>
-</span><span id="line-775">
-</span><span id="line-776"><span class="sd">    &gt;&gt;&gt; resolve_identify("scribed.diarize:complete_identities.__call__") is not None</span>
-</span><span id="line-777"><span class="sd">    Traceback (most recent call last):</span>
-</span><span id="line-778"><span class="sd">      ...</span>
-</span><span id="line-779"><span class="sd">    TypeError: complete_identities() missing 2 required positional arguments: 'identities' and 'turns'</span>
-</span><span id="line-780"><span class="sd">    """</span>
-</span><span id="line-781">    <span class="k">if</span> <span class="n">ref</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">callable</span><span class="p">(</span><span class="n">ref</span><span class="p">):</span>
-</span><span id="line-782">        <span class="k">return</span> <span class="n">ref</span>
-</span><span id="line-783">    <span class="n">module</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span>
-</span><span id="line-784">    <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="p">:</span>
-</span><span id="line-785">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"An identify reference is 'module:factory', got </span><span class="si">{</span><span class="n">ref</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-786">    <span class="n">factory</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">module</span><span class="p">)</span>
-</span><span id="line-787">    <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">):</span>
-</span><span id="line-788">        <span class="n">factory</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">factory</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
-</span><span id="line-789">    <span class="k">return</span> <span class="n">factory</span><span class="p">(</span><span class="o">**</span><span class="n">factory_kwargs</span><span class="p">)</span></div>
+</span><span id="line-770"><span class="k">def</span><span class="w"> </span><span class="nf">resolve_identify</span><span class="p">(</span>
+</span><span id="line-771">    <span class="n">ref</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Identify</span><span class="p">],</span> <span class="o">**</span><span class="n">factory_kwargs</span>
+</span><span id="line-772"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Identify</span><span class="p">]:</span>
+</span><span id="line-773"><span class="w">    </span><span class="sd">"""An ``identify`` from a ``"module:factory"`` reference (called with ``factory_kwargs``).</span>
+</span><span id="line-774">
+</span><span id="line-775"><span class="sd">    Lets a command line name an identifier that lives in another package without this</span>
+</span><span id="line-776"><span class="sd">    one importing it: ``"voxy.voiceprints:identifier"``. A callable is returned as is.</span>
+</span><span id="line-777">
+</span><span id="line-778"><span class="sd">    &gt;&gt;&gt; resolve_identify("scribed.diarize:complete_identities.__call__") is not None</span>
+</span><span id="line-779"><span class="sd">    Traceback (most recent call last):</span>
+</span><span id="line-780"><span class="sd">      ...</span>
+</span><span id="line-781"><span class="sd">    TypeError: complete_identities() missing 2 required positional arguments: 'identities' and 'turns'</span>
+</span><span id="line-782"><span class="sd">    """</span>
+</span><span id="line-783">    <span class="k">if</span> <span class="n">ref</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">callable</span><span class="p">(</span><span class="n">ref</span><span class="p">):</span>
+</span><span id="line-784">        <span class="k">return</span> <span class="n">ref</span>
+</span><span id="line-785">    <span class="n">module</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span>
+</span><span id="line-786">    <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="p">:</span>
+</span><span id="line-787">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"An identify reference is 'module:factory', got </span><span class="si">{</span><span class="n">ref</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-788">    <span class="n">factory</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">module</span><span class="p">)</span>
+</span><span id="line-789">    <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">):</span>
+</span><span id="line-790">        <span class="n">factory</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">factory</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
+</span><span id="line-791">    <span class="k">return</span> <span class="n">factory</span><span class="p">(</span><span class="o">**</span><span class="n">factory_kwargs</span><span class="p">)</span></div>
 
-</span><span id="line-790">
-</span><span id="line-791">
-</span><span id="line-792"><span class="c1"># --------------------------------------------------------------------------------------</span>
-</span><span id="line-793"><span class="c1"># renderings</span>
-</span><span id="line-794">
-</span><span id="line-795">
-</span><span id="line-796"><span class="k">def</span><span class="w"> </span><span class="nf">_hms</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-797"><span class="w">    </span><span class="sd">"""``3723.6`` -&gt; ``'01:02:04'`` (rounded to the second).</span>
-</span><span id="line-798">
-</span><span id="line-799"><span class="sd">    &gt;&gt;&gt; _hms(3723.6)</span>
-</span><span id="line-800"><span class="sd">    '01:02:04'</span>
-</span><span id="line-801"><span class="sd">    """</span>
-</span><span id="line-802">    <span class="k">if</span> <span class="n">seconds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-803">        <span class="k">return</span> <span class="s2">"--:--:--"</span>
-</span><span id="line-804">    <span class="n">s</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">seconds</span><span class="p">))</span>
-</span><span id="line-805">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">3600</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">s</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">3600</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">s</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-806">
-</span><span id="line-807">
-</span><span id="line-808"><span class="k">def</span><span class="w"> </span><span class="nf">_real</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-</span><span id="line-809">    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Real</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span id="line-810">
-</span><span id="line-811">
+</span><span id="line-792">
+</span><span id="line-793">
+</span><span id="line-794"><span class="c1"># --------------------------------------------------------------------------------------</span>
+</span><span id="line-795"><span class="c1"># renderings</span>
+</span><span id="line-796">
+</span><span id="line-797">
+</span><span id="line-798"><span class="k">def</span><span class="w"> </span><span class="nf">_hms</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-799"><span class="w">    </span><span class="sd">"""``3723.6`` -&gt; ``'01:02:04'`` (rounded to the second).</span>
+</span><span id="line-800">
+</span><span id="line-801"><span class="sd">    &gt;&gt;&gt; _hms(3723.6)</span>
+</span><span id="line-802"><span class="sd">    '01:02:04'</span>
+</span><span id="line-803"><span class="sd">    """</span>
+</span><span id="line-804">    <span class="k">if</span> <span class="n">seconds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-805">        <span class="k">return</span> <span class="s2">"--:--:--"</span>
+</span><span id="line-806">    <span class="n">s</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">seconds</span><span class="p">))</span>
+</span><span id="line-807">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">3600</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">s</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">3600</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">s</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-808">
+</span><span id="line-809">
+</span><span id="line-810"><span class="k">def</span><span class="w"> </span><span class="nf">_real</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+</span><span id="line-811">    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Real</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-812">
+</span><span id="line-813">
 <div class="viewcode-block" id="turns_markdown">
 <a class="viewcode-back" href="../../_autosummary/scribed.diarize.html#scribed.turns_markdown">[docs]</a>
-</span><span id="line-812"><span class="k">def</span><span class="w"> </span><span class="nf">turns_markdown</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="n">Transcript</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">confidence</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-813"><span class="w">    </span><span class="sd">"""One line per speaker turn: ``- [start - end] **Label** (confidence): text``.</span>
-</span><span id="line-814">
-</span><span id="line-815"><span class="sd">    &gt;&gt;&gt; seg = Segment("Hi.", TimeSpan.from_seconds(1, 2), speaker="Ada",</span>
-</span><span id="line-816"><span class="sd">    ...               meta={"speaker_confidence": 0.81})</span>
-</span><span id="line-817"><span class="sd">    &gt;&gt;&gt; turns_markdown(Transcript.from_segments([seg]))</span>
-</span><span id="line-818"><span class="sd">    '- [00:00:01 - 00:00:02] **Ada** (0.81): Hi.'</span>
-</span><span id="line-819"><span class="sd">    """</span>
-</span><span id="line-820">    <span class="n">lines</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-821">    <span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">transcript</span><span class="o">.</span><span class="n">segments</span><span class="p">:</span>
-</span><span id="line-822">        <span class="k">if</span> <span class="ow">not</span> <span class="n">seg</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-</span><span id="line-823">            <span class="k">continue</span>
-</span><span id="line-824">        <span class="n">conf</span> <span class="o">=</span> <span class="n">_real</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"speaker_confidence"</span><span class="p">))</span>
-</span><span id="line-825">        <span class="n">shown</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">conf</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">confidence</span> <span class="ow">and</span> <span class="n">conf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
-</span><span id="line-826">        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span id="line-827">            <span class="sa">f</span><span class="s2">"- [</span><span class="si">{</span><span class="n">_hms</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">_hms</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">end</span><span class="p">)</span><span class="si">}</span><span class="s2">] **</span><span class="si">{</span><span class="n">seg</span><span class="o">.</span><span class="n">speaker</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'?'</span><span class="si">}</span><span class="s2">**</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">: "</span>
-</span><span id="line-828">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">seg</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-829">        <span class="p">)</span>
-</span><span id="line-830">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
+</span><span id="line-814"><span class="k">def</span><span class="w"> </span><span class="nf">turns_markdown</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="n">Transcript</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">confidence</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-815"><span class="w">    </span><span class="sd">"""One line per speaker turn: ``- [start - end] **Label** (confidence): text``.</span>
+</span><span id="line-816">
+</span><span id="line-817"><span class="sd">    &gt;&gt;&gt; seg = Segment("Hi.", TimeSpan.from_seconds(1, 2), speaker="Ada",</span>
+</span><span id="line-818"><span class="sd">    ...               meta={"speaker_confidence": 0.81})</span>
+</span><span id="line-819"><span class="sd">    &gt;&gt;&gt; turns_markdown(Transcript.from_segments([seg]))</span>
+</span><span id="line-820"><span class="sd">    '- [00:00:01 - 00:00:02] **Ada** (0.81): Hi.'</span>
+</span><span id="line-821"><span class="sd">    """</span>
+</span><span id="line-822">    <span class="n">lines</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-823">    <span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">transcript</span><span class="o">.</span><span class="n">segments</span><span class="p">:</span>
+</span><span id="line-824">        <span class="k">if</span> <span class="ow">not</span> <span class="n">seg</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+</span><span id="line-825">            <span class="k">continue</span>
+</span><span id="line-826">        <span class="n">conf</span> <span class="o">=</span> <span class="n">_real</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"speaker_confidence"</span><span class="p">))</span>
+</span><span id="line-827">        <span class="n">shown</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">conf</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">confidence</span> <span class="ow">and</span> <span class="n">conf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span id="line-828">        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-829">            <span class="sa">f</span><span class="s2">"- [</span><span class="si">{</span><span class="n">_hms</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">_hms</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">end</span><span class="p">)</span><span class="si">}</span><span class="s2">] **</span><span class="si">{</span><span class="n">seg</span><span class="o">.</span><span class="n">speaker</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'?'</span><span class="si">}</span><span class="s2">**</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">: "</span>
+</span><span id="line-830">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">seg</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-831">        <span class="p">)</span>
+</span><span id="line-832">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
 
-</span><span id="line-831">
-</span><span id="line-832">
+</span><span id="line-833">
+</span><span id="line-834">
 <div class="viewcode-block" id="jsonable">
 <a class="viewcode-back" href="../../_autosummary/scribed.diarize.html#scribed.jsonable">[docs]</a>
-</span><span id="line-833"><span class="k">def</span><span class="w"> </span><span class="nf">jsonable</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-</span><span id="line-834"><span class="w">    </span><span class="sd">"""``json.dumps(default=...)``: numpy scalars and arrays, paths, anything else as text."""</span>
-</span><span id="line-835">    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"tolist"</span><span class="p">):</span>
-</span><span id="line-836">        <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-</span><span id="line-837">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Real</span><span class="p">):</span>
-</span><span id="line-838">        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-</span><span id="line-839">    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span></div>
+</span><span id="line-835"><span class="k">def</span><span class="w"> </span><span class="nf">jsonable</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+</span><span id="line-836"><span class="w">    </span><span class="sd">"""``json.dumps(default=...)``: numpy scalars and arrays, paths, anything else as text."""</span>
+</span><span id="line-837">    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"tolist"</span><span class="p">):</span>
+</span><span id="line-838">        <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="line-839">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Real</span><span class="p">):</span>
+</span><span id="line-840">        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span id="line-841">    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span></div>
 
-</span><span id="line-840">
-</span><span id="line-841">
+</span><span id="line-842">
+</span><span id="line-843">
 <div class="viewcode-block" id="turns_json">
 <a class="viewcode-back" href="../../_autosummary/scribed.diarize.html#scribed.turns_json">[docs]</a>
-</span><span id="line-842"><span class="k">def</span><span class="w"> </span><span class="nf">turns_json</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="n">Transcript</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">words</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-843"><span class="w">    </span><span class="sd">"""A dict for ``json.dumps(..., default=jsonable)``: identities, turns, one row per turn."""</span>
-</span><span id="line-844">
-</span><span id="line-845">    <span class="k">def</span><span class="w"> </span><span class="nf">row</span><span class="p">(</span><span class="n">seg</span><span class="p">:</span> <span class="n">Segment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-846">        <span class="n">out</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-847">            <span class="s2">"start"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
-</span><span id="line-848">            <span class="s2">"end"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">end</span><span class="p">,</span>
-</span><span id="line-849">            <span class="s2">"speaker"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">speaker</span><span class="p">,</span>
-</span><span id="line-850">            <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">seg</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"words"</span><span class="p">},</span>
-</span><span id="line-851">            <span class="s2">"text"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
-</span><span id="line-852">        <span class="p">}</span>
-</span><span id="line-853">        <span class="k">if</span> <span class="n">words</span> <span class="ow">and</span> <span class="n">seg</span><span class="o">.</span><span class="n">words</span><span class="p">:</span>
-</span><span id="line-854">            <span class="n">out</span><span class="p">[</span><span class="s2">"words"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-855">                <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="s2">"speaker"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">speaker</span><span class="p">}</span>
-</span><span id="line-856">                <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">seg</span><span class="o">.</span><span class="n">words</span>
-</span><span id="line-857">            <span class="p">]</span>
-</span><span id="line-858">        <span class="k">return</span> <span class="n">out</span>
-</span><span id="line-859">
-</span><span id="line-860">    <span class="k">return</span> <span class="p">{</span>
-</span><span id="line-861">        <span class="s2">"language"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">language</span><span class="p">,</span>
-</span><span id="line-862">        <span class="s2">"duration"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
-</span><span id="line-863">        <span class="s2">"identities"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"identities"</span><span class="p">,</span> <span class="p">{}),</span>
-</span><span id="line-864">        <span class="s2">"turns"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"turns"</span><span class="p">,</span> <span class="p">[]),</span>
-</span><span id="line-865">        <span class="s2">"segments"</span><span class="p">:</span> <span class="p">[</span><span class="n">row</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">transcript</span><span class="o">.</span><span class="n">segments</span><span class="p">],</span>
-</span><span id="line-866">    <span class="p">}</span></div>
+</span><span id="line-844"><span class="k">def</span><span class="w"> </span><span class="nf">turns_json</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="n">Transcript</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">words</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-845"><span class="w">    </span><span class="sd">"""A dict for ``json.dumps(..., default=jsonable)``: identities, turns, one row per turn."""</span>
+</span><span id="line-846">
+</span><span id="line-847">    <span class="k">def</span><span class="w"> </span><span class="nf">row</span><span class="p">(</span><span class="n">seg</span><span class="p">:</span> <span class="n">Segment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-848">        <span class="n">out</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-849">            <span class="s2">"start"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
+</span><span id="line-850">            <span class="s2">"end"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">end</span><span class="p">,</span>
+</span><span id="line-851">            <span class="s2">"speaker"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">speaker</span><span class="p">,</span>
+</span><span id="line-852">            <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">seg</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"words"</span><span class="p">},</span>
+</span><span id="line-853">            <span class="s2">"text"</span><span class="p">:</span> <span class="n">seg</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+</span><span id="line-854">        <span class="p">}</span>
+</span><span id="line-855">        <span class="k">if</span> <span class="n">words</span> <span class="ow">and</span> <span class="n">seg</span><span class="o">.</span><span class="n">words</span><span class="p">:</span>
+</span><span id="line-856">            <span class="n">out</span><span class="p">[</span><span class="s2">"words"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-857">                <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="s2">"speaker"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">speaker</span><span class="p">}</span>
+</span><span id="line-858">                <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">seg</span><span class="o">.</span><span class="n">words</span>
+</span><span id="line-859">            <span class="p">]</span>
+</span><span id="line-860">        <span class="k">return</span> <span class="n">out</span>
+</span><span id="line-861">
+</span><span id="line-862">    <span class="k">return</span> <span class="p">{</span>
+</span><span id="line-863">        <span class="s2">"language"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">language</span><span class="p">,</span>
+</span><span id="line-864">        <span class="s2">"duration"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
+</span><span id="line-865">        <span class="s2">"identities"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"identities"</span><span class="p">,</span> <span class="p">{}),</span>
+</span><span id="line-866">        <span class="s2">"turns"</span><span class="p">:</span> <span class="n">transcript</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"turns"</span><span class="p">,</span> <span class="p">[]),</span>
+</span><span id="line-867">        <span class="s2">"segments"</span><span class="p">:</span> <span class="p">[</span><span class="n">row</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">transcript</span><span class="o">.</span><span class="n">segments</span><span class="p">],</span>
+</span><span id="line-868">    <span class="p">}</span></div>
 
-</span><span id="line-867">
-</span><span id="line-868">
+</span><span id="line-869">
+</span><span id="line-870">
 <div class="viewcode-block" id="check_output_path">
 <a class="viewcode-back" href="../../_autosummary/scribed.diarize.html#scribed.check_output_path">[docs]</a>
-</span><span id="line-869"><span class="k">def</span><span class="w"> </span><span class="nf">check_output_path</span><span class="p">(</span><span class="n">out</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-870"><span class="w">    </span><span class="sd">"""``out`` as a path for :func:`write_outputs`, refused before any work if unusable."""</span>
-</span><span id="line-871">    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span id="line-872">    <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">".md"</span><span class="p">:</span>
-</span><span id="line-873">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-874">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2"> is where the Markdown goes: name the JSON file (e.g. .json)"</span>
-</span><span id="line-875">        <span class="p">)</span>
-</span><span id="line-876">    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-</span><span id="line-877">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No folder </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2"> to write </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> in"</span><span class="p">)</span>
-</span><span id="line-878">    <span class="k">return</span> <span class="n">out</span></div>
+</span><span id="line-871"><span class="k">def</span><span class="w"> </span><span class="nf">check_output_path</span><span class="p">(</span><span class="n">out</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-872"><span class="w">    </span><span class="sd">"""``out`` as a path for :func:`write_outputs`, refused before any work if unusable."""</span>
+</span><span id="line-873">    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span id="line-874">    <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">".md"</span><span class="p">:</span>
+</span><span id="line-875">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-876">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2"> is where the Markdown goes: name the JSON file (e.g. .json)"</span>
+</span><span id="line-877">        <span class="p">)</span>
+</span><span id="line-878">    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+</span><span id="line-879">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No folder </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2"> to write </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> in"</span><span class="p">)</span>
+</span><span id="line-880">    <span class="k">return</span> <span class="n">out</span></div>
 
-</span><span id="line-879">
-</span><span id="line-880">
+</span><span id="line-881">
+</span><span id="line-882">
 <div class="viewcode-block" id="write_outputs">
 <a class="viewcode-back" href="../../_autosummary/scribed.diarize.html#scribed.write_outputs">[docs]</a>
-</span><span id="line-881"><span class="k">def</span><span class="w"> </span><span class="nf">write_outputs</span><span class="p">(</span>
-</span><span id="line-882">    <span class="n">transcript</span><span class="p">:</span> <span class="n">Transcript</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]</span>
-</span><span id="line-883"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">]:</span>
-</span><span id="line-884"><span class="w">    </span><span class="sd">"""Write ``out`` (JSON, :func:`turns_json`) and the Markdown beside it (``.md``)."""</span>
-</span><span id="line-885">    <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-</span><span id="line-886">
-</span><span id="line-887">    <span class="n">out</span> <span class="o">=</span> <span class="n">check_output_path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span id="line-888">    <span class="n">md</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".md"</span><span class="p">)</span>
-</span><span id="line-889">    <span class="n">out</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
-</span><span id="line-890">        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
-</span><span id="line-891">            <span class="n">turns_json</span><span class="p">(</span><span class="n">transcript</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">jsonable</span>
-</span><span id="line-892">        <span class="p">),</span>
-</span><span id="line-893">        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
-</span><span id="line-894">    <span class="p">)</span>
-</span><span id="line-895">    <span class="n">md</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">turns_markdown</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-</span><span id="line-896">    <span class="k">return</span> <span class="n">out</span><span class="p">,</span> <span class="n">md</span></div>
+</span><span id="line-883"><span class="k">def</span><span class="w"> </span><span class="nf">write_outputs</span><span class="p">(</span>
+</span><span id="line-884">    <span class="n">transcript</span><span class="p">:</span> <span class="n">Transcript</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]</span>
+</span><span id="line-885"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">]:</span>
+</span><span id="line-886"><span class="w">    </span><span class="sd">"""Write ``out`` (JSON, :func:`turns_json`) and the Markdown beside it (``.md``)."""</span>
+</span><span id="line-887">    <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="line-888">
+</span><span id="line-889">    <span class="n">out</span> <span class="o">=</span> <span class="n">check_output_path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span id="line-890">    <span class="n">md</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".md"</span><span class="p">)</span>
+</span><span id="line-891">    <span class="n">out</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+</span><span id="line-892">        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+</span><span id="line-893">            <span class="n">turns_json</span><span class="p">(</span><span class="n">transcript</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">jsonable</span>
+</span><span id="line-894">        <span class="p">),</span>
+</span><span id="line-895">        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
+</span><span id="line-896">    <span class="p">)</span>
+</span><span id="line-897">    <span class="n">md</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">turns_markdown</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span id="line-898">    <span class="k">return</span> <span class="n">out</span><span class="p">,</span> <span class="n">md</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -1149,7 +1151,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=c5dbc6bb"></script>
+    <script src="../../_static/documentation_options.js?v=f2234cd1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

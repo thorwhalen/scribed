@@ -87,6 +87,11 @@ streaming recognizer) and implements `_stream_native()`. When `False`
 
 Transcribe `audio`; kwargs are translated to the engine’s own.
 
+A numpy waveform is taken to be at 16 kHz; pass `sample_rate=` when it is
+not. The engine is then given a WAV that carries the rate. One whose
+`param_map` declares `sample_rate`, or that has none, gets the array and
+the rate as they are.
+
 An `http(s)` address given to a backend that can fetch it itself (capability
 `remote_fetch`) is handed to the service as is: nothing is downloaded here.
 Pass `remote_fetch=False` to download it first (an address the service
