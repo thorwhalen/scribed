@@ -249,15 +249,21 @@ def make_segment(
     ``start``/``end`` are **seconds** (converted to the millisecond
     :class:`~scribed.base.TimeSpan` internally). ``confidence`` is normalized to
     ``[0, 1]`` via ``conf_scale`` (e.g. ``conf_scale=100`` for percent-scale
-    engines).
+    engines). Without either time, the segment spans its timed ``words``.
     """
+    words = tuple(words or ())
+    if start is None and end is None:
+        spans = [w.span for w in words if w.span is not None]
+        if spans:
+            start = min(s.start_ms for s in spans) / 1000
+            end = max(s.end_ms for s in spans) / 1000
     return Segment(
         text=text,
         span=_span_from_seconds(start, end),
         confidence=normalize_confidence(confidence, scale=conf_scale),
         speaker=speaker,
         language=language,
-        words=tuple(words) if words else (),
+        words=words,
         meta=meta,
     )
 
