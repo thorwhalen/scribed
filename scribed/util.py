@@ -133,6 +133,11 @@ def _encode_wav(waveform, sample_rate: int) -> bytes:
     )
     import io
 
+    from scribed.audio import float_samples
+
+    # int16 is what a WAV holds; soundfile refuses or misreads some other dtypes.
+    if getattr(waveform, "dtype", None) != "int16":
+        waveform = float_samples(waveform)
     buf = io.BytesIO()
     sf.write(buf, waveform, sample_rate, format="WAV")
     return buf.getvalue()
@@ -212,10 +217,10 @@ def to_waveform(audio: AudioInput, *, sample_rate: int = DFLT_SAMPLE_RATE):
     """
     # check_import gives the friendly install hint before scribed.audio imports numpy.
     check_import("numpy", install_hint="numpy", feature="waveform conversion")
-    from scribed.audio import load_audio, to_mono
+    from scribed.audio import float_samples, load_audio, to_mono
 
     if classify_input(audio) == "numpy":
-        return to_mono(audio), sample_rate
+        return to_mono(float_samples(audio)), sample_rate
 
     with audio_path(audio) as p:
         data, sr = load_audio(p, always_2d=False)

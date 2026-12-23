@@ -97,6 +97,22 @@ def _ffmpeg_decode_to_wav(path: Union[str, Path], *, cause: Exception = None) ->
     return out
 
 
+def float_samples(data: np.ndarray) -> np.ndarray:
+    """Samples of any dtype as float32 in ``[-1, 1]``: integers are scaled by their range.
+
+    >>> float_samples(np.array([0, 16384, -32768], dtype="int16")).tolist()
+    [0.0, 0.5, -1.0]
+    >>> float_samples(np.array([0, 128, 192], dtype="uint8")).tolist()
+    [-1.0, 0.0, 0.5]
+    """
+    data = np.asarray(data)
+    if data.dtype.kind not in "iu":
+        return data.astype("float32", copy=False)
+    half = 2.0 ** (8 * data.dtype.itemsize - 1)
+    zero = half if data.dtype.kind == "u" else 0.0
+    return ((data.astype("float64") - zero) / half).astype("float32")
+
+
 def to_mono(data: np.ndarray) -> np.ndarray:
     """Down-mix to mono by averaging channels. 1-D input is returned as-is."""
     data = np.asarray(data)

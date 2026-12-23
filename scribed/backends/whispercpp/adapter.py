@@ -53,8 +53,21 @@ class Adapter(BaseTranscriberAdapter):
             self._models[model_size] = Model(model_size)
         return self._models[model_size]
 
-    def _transcribe(self, audio, *, model=None, **native_kwargs) -> Transcript:
-        from scribed.util import cleanup_temp, ensure_file_path
+    def _transcribe(
+        self, audio, *, model=None, sample_rate=None, **native_kwargs
+    ) -> Transcript:
+        from scribed.util import (
+            classify_input,
+            cleanup_temp,
+            ensure_file_path,
+            to_waveform,
+        )
+
+        if sample_rate is not None and classify_input(audio) == "numpy":
+            from scribed.audio import to_mono_16k
+
+            # pywhispercpp refuses a WAV that is not at 16 kHz.
+            audio = to_mono_16k(*to_waveform(audio, sample_rate=int(sample_rate)))
 
         engine = self._get_model(model or self._model_size)
 
