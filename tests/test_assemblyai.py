@@ -54,5 +54,6 @@ def test_make_segment_spans_its_words_only_without_times():
 
     words = [make_word("a", start=1, end=2), make_word("b", start=2, end=3.5)]
     assert make_segment("a b", words=words).span == TimeSpan(1000, 3500)
+    assert len(make_segment("a b", words=iter(words)).words) == 2
     assert make_segment("a b", start=0, end=9, words=words).span == TimeSpan(0, 9000)
     assert make_segment("a b", words=[make_word("a")]).span is None
