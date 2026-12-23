@@ -41,12 +41,12 @@ import numpy as np
 
 from scribed.audio import (
     STT_SAMPLE_RATE,
-    load_audio,
     to_mono,
     to_mono_16k,
     to_wav_bytes,
 )
 from scribed.base import AudioChunk, AudioInput, Segment, Transcript
+from scribed.util import classify_input, to_waveform
 from scribed.vad import VAD, segment_utterances
 
 
@@ -143,12 +143,13 @@ def _to_mono_source(
     audio: Union[AudioInput, np.ndarray], sample_rate: Optional[int]
 ) -> tuple[np.ndarray, int]:
     """Resolve any supported input to ``(mono_float32, sample_rate)``."""
-    if isinstance(audio, np.ndarray):
+    if classify_input(audio) == "numpy":  # an array, or what converts to one
         if sample_rate is None:
             raise ValueError("sample_rate is required when passing a numpy array.")
-        return to_mono(audio), int(sample_rate)
-    data, sr = to_waveform(audio)  # path/URL/bytes/file; ffmpeg fallback inside
-    return to_mono(data), int(sr)
+        data, sr = to_waveform(audio, sample_rate=int(sample_rate))
+    else:
+        data, sr = to_waveform(audio)  # path/URL/bytes/file; ffmpeg fallback inside
+    return data, int(sr)
 
 
 def from_mic(

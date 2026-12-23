@@ -224,3 +224,38 @@ def test_import_scribed_stays_light():
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "ok"
+
+
+# ---------------------------------------------------------------------------
+# file_to_stream takes everything the batch facade takes
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", ["path", "str", "bytes", "file"])
+def test_file_to_stream_reads_encoded_audio(tmp_path, kind):
+    import io
+
+    from scribed.make_backend import make_test_audio
+
+    wav = make_test_audio(sample_rate=48_000, duration=0.5)
+    path = tmp_path / "take.wav"
+    path.write_bytes(wav)
+    audio = {"path": path, "str": str(path), "bytes": wav, "file": io.BytesIO(wav)}
+    source = file_to_stream(audio[kind], block_ms=100)
+    chunks = _collect(source)
+    assert source.sample_rate == 48_000
+    assert sum(len(c) for c in chunks) == 24_000
+    assert all(c.ndim == 1 for c in chunks)
+
+
+def test_file_to_stream_needs_the_rate_of_anything_array_like():
+    class Tensor:
+        """Like a torch tensor: not an array, but it converts to one."""
+
+        def __array__(self, dtype=None, copy=None):
+            return np.zeros(4_800, dtype="float32")
+
+    with pytest.raises(ValueError, match="sample_rate is required"):
+        file_to_stream(Tensor())
+    source = file_to_stream(Tensor(), sample_rate=48_000)
+    assert source.sample_rate == 48_000 and len(source.mono) == 4_800
